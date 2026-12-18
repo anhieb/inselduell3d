@@ -23,7 +23,7 @@ RUN npm run build
 # nginx-unprivileged läuft als Benutzer "nginx" statt als root und lauscht auf Port 8080.
 # 1.31 statt 1.29: Die Reihe 1.29 wird nicht mehr gepflegt, Trivy fand darin 77 hohe und kritische
 # Lücken in Systembibliotheken (busybox, curl, brotli ...). Digest eintragen: npm run pin-images
-FROM nginxinc/nginx-unprivileged:1.31-alpine AS runtime
+FROM nginxinc/nginx-unprivileged:1.31-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e AS runtime
 # Sicherheitsupdates von Alpine, die nach dem Basis-Image erschienen sind (nur dafür kurz als root)
 USER root
 RUN apk upgrade --no-cache
