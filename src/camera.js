@@ -58,6 +58,8 @@ export class CameraRig {
     this.shake = 0;
     this._shakeOffset = new THREE.Vector3();
 
+    /** Seitliches Verschieben (Q/E, Bildschirmrand) endet hier: Blickpunkt bleibt in -panLimit..panLimit */
+    this.panLimit = Infinity;
     this.trackFn = null; // () => THREE.Vector3 | null
     this._trackLast = new THREE.Vector3();
     this._catchUp = false;
@@ -135,6 +137,10 @@ export class CameraRig {
     right.normalize();
     const dist = this.camera.position.distanceTo(this.controls.target);
     const step = right.multiplyScalar(direction * dt * (8 + dist * 0.9));
+    // Nicht über den Rand der Insel hinaus: sonst ließe sich die Kamera endlos aufs offene Meer schieben
+    const x = this.controls.target.x + step.x;
+    const clamped = Math.max(-this.panLimit, Math.min(this.panLimit, x));
+    if (Math.abs(step.x) > 1e-9) step.multiplyScalar((clamped - this.controls.target.x) / step.x);
     this.camera.position.add(step);
     this.controls.target.add(step);
     this._catchUp = false; // Tracking pausiert, bis sich der Wurm wieder bewegt

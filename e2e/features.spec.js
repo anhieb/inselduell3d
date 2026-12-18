@@ -151,12 +151,31 @@ test('Kamera: Maus am Bildschirmrand verschiebt den Ausschnitt', async ({ page }
   await page.mouse.move(width / 2, height / 2);
   await page.mouse.move(3, height / 2); // linker Rand
   await page.waitForFunction((start) => game.rig.controls.target.x < start - 3, x0, { timeout: 60_000 });
-  // Zurück in die Mitte: Die Kamera bleibt stehen
+  // Lange am Rand: Am Ende der Insel ist Schluss, nicht endlos aufs Meer hinaus
+  const limit = await page.evaluate(() => game.rig.panLimit);
+  await page.waitForFunction((l) => game.rig.controls.target.x <= -l + 0.01, limit, { timeout: 60_000 });
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => game.rig.controls.target.x)).toBeGreaterThanOrEqual(-limit - 0.01);
+
+  // Zurück in die Mitte: Die Kamera kommt zur Ruhe und bleibt dann stehen.
+  // (Nicht sofort messen: Auf schnellen und langsamen Rechnern liegen zwischen Mausbewegung und
+  // nächstem Bild unterschiedlich viele Millisekunden. Gemessen wird erst, wenn sie steht.)
   await page.mouse.move(width / 2, height / 2);
+  await expect
+    .poll(
+      async () => {
+        const a = await page.evaluate(() => game.rig.controls.target.x);
+        await page.waitForTimeout(300);
+        const b = await page.evaluate(() => game.rig.controls.target.x);
+        return Math.abs(b - a);
+      },
+      { timeout: 30_000, message: 'Kamera kommt nicht zur Ruhe' },
+    )
+    .toBeLessThan(0.05);
   const x1 = await page.evaluate(() => game.rig.controls.target.x);
   await page.waitForTimeout(1500);
   const x2 = await page.evaluate(() => game.rig.controls.target.x);
-  expect(Math.abs(x2 - x1)).toBeLessThan(1.5);
+  expect(Math.abs(x2 - x1)).toBeLessThan(0.2);
   expectNoErrors(errors);
 });
 

@@ -29,7 +29,10 @@ async function renderFixed(page, o) {
       document.body.classList.add('in-menu');
       g.setHour(hour);
       g.windFx.mesh.visible = false; // Teilchen haben zufällige Startplätze
-      g.env.sky.material.uniforms.uCloudOffset.value.set(0, 0);
+      // Ohne Wolken: Ihr Rauschen beruht auf fract(sin(x) * 43758), und sin() liefert für große x auf
+      // verschiedenen Prozessoren leicht andere Werte. Der Himmel sah deshalb auf GitHub anders aus als
+      // auf dem Rechner, auf dem die Referenzbilder entstanden sind. Geprüft werden Insel, Licht und Wasser.
+      g.env.cloudCover = 0;
       if (crater) g.terrain.explode(crater[0], crater[1], 0, crater[2]); // frischer Krater mit Glut
       for (const view of g.state.views.values()) {
         view._time = 0; // Atem-Animation

@@ -64,6 +64,7 @@ const windFx = new WindParticles();
 scene.add(windFx.mesh);
 
 const rig = new CameraRig(camera, renderer.domElement);
+rig.panLimit = terrain.width / 2; // Kamera nicht weiter als bis zum Inselrand schieben
 const hud = new Hud(camera);
 const aimIndicator = new AimIndicator(scene);
 const targetMarker = new TargetMarker(scene);

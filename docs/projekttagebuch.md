@@ -752,3 +752,19 @@ rund 500 Angaben, meist offensichtliche Zahlen, mit wenig Gewinn gegenüber dem 
 
 Die README ist jetzt der Einstieg (Starten, Steuerung, Projektstruktur, Werkzeuge, Hochladen). Das Projekttagebuch
 (diese Datei) und die Grafikkonzepte stehen in `docs/`.
+
+## Erster Lauf auf GitHub
+
+Beim ersten echten Lauf der Pipeline schlugen 2 von 27 Browser-Tests fehl. Vorher lief alles nur in der
+Entwicklungsumgebung.
+
+| Test                         | Ursache                                                                                                                                                                                                                                                               | Lösung                                                                                                      |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Bildvergleich „Insel am Tag“ | Das Wolken-Rauschen im Himmel-Shader beruht auf `fract(sin(x) * 43758)`. `sin()` liefert für große `x` auf verschiedenen Prozessoren leicht andere Werte, der Himmel sah deshalb auf jedem Rechner anders aus. Abseits des Himmels wichen die Bilder nur um 0,1 % ab. | Der Bildvergleich zeichnet ohne Wolken, Referenzbilder neu erzeugt. Geprüft werden Insel, Licht und Wasser. |
+| Kamera am Bildschirmrand     | Der Test maß direkt nach der Mausbewegung, ob die Kamera stillsteht. Auf dem GitHub-Rechner bewegte sie sich in diesem Moment noch.                                                                                                                                   | Der Test wartet, bis die Kamera zur Ruhe kommt, und prüft dann, dass sie stehen bleibt.                     |
+
+Dabei gefunden: Die Kamera ließ sich endlos aufs offene Meer schieben. Jetzt endet das seitliche Verschieben am
+Inselrand (`rig.panLimit`); der Kamera-Test prüft das mit.
+
+Außerdem meldete `npm audit` vor dem Hochladen zwei neue kritische Lücken in Entwicklungswerkzeugen (`vite`,
+`cross-spawn`). `npm audit fix` hat sie innerhalb der erlaubten Versionen behoben.
