@@ -1,6 +1,11 @@
 # Dependabot prüft einmal pro Woche, ob es neuere Versionen der Pakete gibt,
 # und öffnet dafür automatisch Pull Requests. Die CI-Pipeline testet jeden davon.
 # Sicherheits-Updates kommen unabhängig davon sofort (in den Repo-Einstellungen aktivieren).
+#
+# Große Versionssprünge (z. B. ESLint 9 -> 10, Node 22 -> 25, actions/checkout v4 -> v7) schlägt
+# Dependabot bewusst nicht vor: Sie bringen oft Änderungen mit, an die der Code angepasst werden muss.
+# Solche Sprünge plant man selbst, in Ruhe und mit eigenem Test, nicht kurz vor einer Abgabe.
+# Kleine Updates (Fehlerbehebungen, neue Funktionen ohne Bruch) kommen weiter automatisch.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -9,6 +14,9 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
     groups:
       # kleine Updates zusammenfassen, damit nicht für jedes Paket ein eigener PR entsteht
       minor-und-patch:
@@ -18,6 +26,9 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
 
   # Basis-Images im Dockerfile (node, nginx-unprivileged). Sind sie per Digest festgelegt
   # (npm run pin-images), schlägt Dependabot neue Digests vor, sobald es ein neues Image gibt.
@@ -26,3 +37,6 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
