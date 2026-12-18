@@ -1,4 +1,7 @@
+import { handModel } from './gear.js';
+import { WEAPON_ORDER } from './weapons.js';
 import * as THREE from 'three';
+import { makePilot, animatePilot } from './pilot.js';
 import { disposeTree } from './dispose.js';
 
 // ---------------------------------------------------------------------------
@@ -26,103 +29,6 @@ const SEGMENTS = 14;
 const HEAD_Y = SPINE.getPoint(1).y + 0.18;
 const WEAPON_PIVOT = new THREE.Vector3(0.22, 0.82, 0); // "Schulter": hier dreht sich die Waffe mit dem Zielwinkel
 
-/** Bazooka: grünes Rohr mit dunklen Enden und Griff. Zeigt entlang +x. */
-function makeBazooka() {
-  const g = new THREE.Group();
-  const green = new THREE.MeshStandardMaterial({ color: 0x55703a, roughness: 0.6, metalness: 0.2 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x2a2a2a, roughness: 0.5, metalness: 0.4 });
-  const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 1.1, 14), green);
-  tube.rotation.z = -Math.PI / 2; // Zylinder liegt entlang +x
-  tube.position.x = 0.25;
-  const muzzle = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.12, 0.14, 14), dark);
-  muzzle.rotation.z = -Math.PI / 2;
-  muzzle.position.x = 0.82;
-  const back = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.12, 14), dark);
-  back.rotation.z = -Math.PI / 2;
-  back.position.x = -0.32;
-  const grip = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.2, 0.08), dark);
-  grip.position.set(0.1, -0.15, 0);
-  for (const m of [tube, muzzle, back, grip]) m.castShadow = true;
-  g.add(tube, muzzle, back, grip);
-  return g;
-}
-
-/** Granate in der "Hand": kleine grüne Kugel mit Zünderkappe, leicht vor dem Körper. */
-function makeGrenade() {
-  const g = new THREE.Group();
-  const body = new THREE.Mesh(
-    new THREE.SphereGeometry(0.17, 14, 10),
-    new THREE.MeshStandardMaterial({ color: 0x3f5a2a, roughness: 0.55, metalness: 0.2 }),
-  );
-  body.scale.set(1, 1.15, 1);
-  const cap = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.06, 0.08, 0.1, 10),
-    new THREE.MeshStandardMaterial({ color: 0x9a9a9a, metalness: 0.7, roughness: 0.35 }),
-  );
-  cap.position.y = 0.22;
-  body.castShadow = true;
-  g.add(body, cap);
-  g.position.x = 0.35;
-  return g;
-}
-
-/** Schrotflinte: langer dunkler Lauf mit Holzschaft. */
-function makeShotgun() {
-  const g = new THREE.Group();
-  const metal = new THREE.MeshStandardMaterial({ color: 0x2a2a2a, roughness: 0.4, metalness: 0.6 });
-  const wood = new THREE.MeshStandardMaterial({ color: 0x7a5a3a, roughness: 0.8 });
-  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.95, 10), metal);
-  barrel.rotation.z = -Math.PI / 2;
-  barrel.position.x = 0.45;
-  const stock = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.13, 0.09), wood);
-  stock.position.set(-0.12, -0.04, 0);
-  for (const m of [barrel, stock]) m.castShadow = true;
-  g.add(barrel, stock);
-  return g;
-}
-
-/** Dynamit in der Hand: drei rote Stangen. */
-function makeDynamiteHand() {
-  const g = new THREE.Group();
-  const red = new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.6 });
-  for (const z of [-0.06, 0.06]) {
-    const s = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.36, 8), red);
-    s.position.set(0.32, 0.05, z);
-    s.castShadow = true;
-    g.add(s);
-  }
-  return g;
-}
-
-/** Seilwerfer: kurzes Rohr mit Haken vorne. */
-function makeRopeGun() {
-  const g = new THREE.Group();
-  const metal = new THREE.MeshStandardMaterial({ color: 0x555a60, roughness: 0.4, metalness: 0.6 });
-  const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.5, 10), metal);
-  tube.rotation.z = -Math.PI / 2;
-  tube.position.x = 0.25;
-  const hook = new THREE.Mesh(new THREE.OctahedronGeometry(0.1), metal);
-  hook.position.x = 0.55;
-  tube.castShadow = true;
-  g.add(tube, hook);
-  return g;
-}
-
-/** Funkgerät für den Luftschlag: kleiner Kasten mit Antenne. */
-function makeRadio() {
-  const g = new THREE.Group();
-  const dark = new THREE.MeshStandardMaterial({ color: 0x2c3328, roughness: 0.6 });
-  const box = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.3, 0.1), dark);
-  const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.32, 6), dark);
-  antenna.position.set(0.04, 0.3, 0);
-  const led = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff3b2f }));
-  led.position.set(-0.03, 0.1, 0.055);
-  box.castShadow = true;
-  g.add(box, antenna, led);
-  g.position.x = 0.3;
-  return g;
-}
-
 export class WormView {
   /** @param {import('./worm.js').Worm} worm */
   constructor(worm) {
@@ -141,6 +47,14 @@ export class WormView {
     this._weaponPivot = parts.pivot; // Drehpunkt der Waffe in Schulterhöhe
     /** @type {Record<string, THREE.Object3D>} */
     this._weapons = parts.weapons;
+    this.pilot = makePilot(parts.body, parts.pivot, worm.team, worm.name);
+    this.detailed = true;
+    this.hit = 0;
+    this.kick = 0;
+    this.charge = 0;
+    this.won = false;
+    this.threat = false;
+    this.reduce = false;
     this.update(0);
   }
 
@@ -202,14 +116,7 @@ export class WormView {
     // Waffen: hängen an einem Drehpunkt in Schulterhöhe, sichtbar ist immer nur eine
     const pivot = new THREE.Group();
     pivot.position.copy(WEAPON_PIVOT);
-    const weapons = {
-      bazooka: makeBazooka(),
-      grenade: makeGrenade(),
-      shotgun: makeShotgun(),
-      dynamite: makeDynamiteHand(),
-      airstrike: makeRadio(),
-      rope: makeRopeGun(),
-    };
+    const weapons = Object.fromEntries(WEAPON_ORDER.map((id) => [id, handModel(id)]));
     for (const w of Object.values(weapons)) {
       w.visible = false;
       pivot.add(w);
@@ -255,14 +162,39 @@ export class WormView {
     // Waffe: nur beim Zielen im Stand sichtbar. Der Drehwinkel gleicht die Hangneigung aus,
     // damit die Waffe genau in Zielrichtung zeigt (bei Blick nach links ist die z-Achse gespiegelt,
     // daher das Vorzeichen mit facing).
+    const p = this.pilot;
+    this._head.visible = !this.detailed;
+    for (const obj of [p.head, p.scarf, p.ribbon, ...p.hands]) obj.visible = this.detailed;
+    this.hit = Math.max(0, this.hit - dt * 2.7);
+    this.kick = Math.max(0, this.kick - dt * 4.8);
     const show = !!this.weapon && w.alive && w.onGround && !walking;
     for (const [id, m] of Object.entries(this._weapons)) m.visible = show && id === this.weapon;
     if (show) {
       // Funkgerät wird aufrecht gehalten, unabhängig vom Zielwinkel
-      const angle = this.weapon === 'airstrike' || this.weapon === 'dynamite' ? 0.25 : w.aim;
+      const angle =
+        this.weapon === 'airstrike' || this.weapon === 'dynamite' || this.weapon === 'teleport' ? 0.25 : w.aim;
       this._weaponPivot.rotation.z = angle - w.facing * this._lean;
       // Waffe vor dem Körper halten (zur Kamera hin). Bei Blick nach links ist die lokale z-Achse gespiegelt.
-      this._weaponPivot.position.z = 0.32 * w.facing;
+      const tube = this.weapon === 'bazooka' || this.weapon === 'homing' || this.weapon === 'shotgun';
+      this._weaponPivot.position.x =
+        WEAPON_PIVOT.x +
+        (this.detailed && tube ? 0.145 * THREE.MathUtils.smoothstep(this._weaponPivot.rotation.z, 0.72, 1.43) : 0);
+      this._weaponPivot.position.z = (this.detailed ? 0.405 : 0.32) * w.facing;
+    }
+    if (this.detailed) {
+      animatePilot(
+        p,
+        w,
+        this._time,
+        walking ? Math.sin(this._walkPhase) : 0,
+        show ? this.weapon : null,
+        this.charge,
+        this.hit,
+        this.reduce ? 0 : this.kick,
+        this.won,
+        this.threat,
+        this.reduce,
+      );
     }
   }
 

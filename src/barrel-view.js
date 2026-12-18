@@ -1,3 +1,4 @@
+import { trim } from './gear.js';
 import * as THREE from 'three';
 
 // ---------------------------------------------------------------------------
@@ -8,6 +9,7 @@ import * as THREE from 'three';
 export class BarrelViews {
   constructor(scene) {
     this.scene = scene;
+    this._trim = trim('barrel');
     this.views = new Map();
     this.time = 0;
     this._bodyGeo = new THREE.CylinderGeometry(0.45, 0.45, 1.0, 16);
@@ -39,6 +41,7 @@ export class BarrelViews {
         const band = new THREE.Mesh(this._bandGeo, this._bandMat);
         band.position.y = 0.62;
         group.add(body, band);
+        group.add(this._trim.clone());
         this.scene.add(group);
         this.views.set(b, group);
       }

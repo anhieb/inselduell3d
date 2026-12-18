@@ -25,6 +25,7 @@ const SKY_FRAG = /* glsl */ `
   uniform vec3 uSunDir;
   uniform vec3 uSunColor;
   uniform float uNight;
+  uniform bool uPanorama;
   uniform vec2 uCloudOffset;
   uniform float uCloudCover;
   uniform vec3 uCloudLit;
@@ -71,6 +72,17 @@ const SKY_FRAG = /* glsl */ `
     float t = clamp(d.y, 0.0, 1.0);
     vec3 col = mix(uHorizon, uTop, pow(t, 0.5));
 
+    if(uPanorama){
+      float dusk=1.0-smoothstep(0.0,0.38,abs(uSunDir.y));
+      vec3 zenith=mix(vec3(.035,.32,.78),vec3(.016,.043,.14),uNight);
+      zenith=mix(zenith,vec3(.19,.125,.38),dusk);
+      col=mix(uHorizon,zenith,smoothstep(0.,.54,t)*.86);
+      col+=dusk*vec3(.38,.095,.023)*smoothstep(.0,.075,t)*(1.-smoothstep(.08,.38,t));
+      vec3 moonDir=normalize(vec3(.52-uSunDir.x*.30,.075+.015*uNight,-1.));
+      float distMoon=length(d-moonDir);
+      col+=uNight*vec3(.28,.44,.74)*exp(-11.*distMoon);
+      col=mix(col,vec3(.85,.93,1.),(1.-smoothstep(.040,.043,distMoon))*uNight);
+    }
     // Sonnenscheibe + Glow
     float s = max(dot(d, normalize(uSunDir)), 0.0);
     col += uSunColor * (pow(s, 900.0) * 4.0 + pow(s, 24.0) * 0.25);
@@ -82,8 +94,10 @@ const SKY_FRAG = /* glsl */ `
     // Wolken auf einer gedachten Ebene ueber der Insel
     if (d.y > 0.0 && uCloudCover > 0.0) {
       vec2 uv = d.xz / (d.y + 0.25) * 1.2 + uCloudOffset;
+      if(uPanorama) uv=uv*vec2(1.55,2.1)+vec2(1.7,-.5);
       float n = fbm(uv * 0.55) * 0.75 + fbm(uv * 1.4 + 3.0) * 0.25;
       float dens = smoothstep(1.0 - uCloudCover, 1.0 - uCloudCover + 0.16, n);
+      if(uPanorama) dens=mix(dens,smoothstep(.57-uCloudCover*.40,.70-uCloudCover*.40,n)*smoothstep(.0,.47,uCloudCover),.68);
       dens *= smoothstep(0.0, 0.07, d.y); // direkt am Horizont ausblenden (dort liegt der Nebel)
       // dicke Stellen (hohes Rauschen) dunkler, Seite zur Sonne heller
       float light = clamp(1.0 - (n - 0.45) * 1.6 + pow(s, 6.0) * 0.6, 0.0, 1.0);
@@ -136,6 +150,7 @@ export class Environment {
         uSunDir: { value: new THREE.Vector3(0, 1, 0) },
         uSunColor: { value: new THREE.Color() },
         uNight: { value: 0 },
+        uPanorama: { value: true },
         uCloudOffset: { value: new THREE.Vector2() },
         uCloudCover: { value: 0.5 },
         uCloudLit: { value: new THREE.Color() },

@@ -1,3 +1,4 @@
+import { applyProfile, PROFILES } from './quality.js';
 import GUI from 'lil-gui';
 import { DIFFICULTY } from './ai.js';
 import { MODES, MAX_TEAMS } from './teams.js';
@@ -53,6 +54,25 @@ export function createSettingsPanel(params, on) {
   gui.add(params, 'suddenDeathTurn', 2, 40, 1).name('Sudden Death ab Runde').onFinishChange(on.suddenDeathTurn);
   gui.add(params, 'hour', 0, 24, 0.1).name('Tageszeit (h)').onChange(on.environment);
   gui.add(params, 'clouds', 0, 1, 0.05).name('Bewölkung').onChange(on.clouds);
+  const preset = { name: 'Manuell' };
+  const select = gui
+    .add(preset, 'name', ['Manuell', ...Object.keys(PROFILES)])
+    .name('Grafikprofil')
+    .onChange((name) => {
+      applyProfile(name, params, on);
+      for (const c of gui.controllersRecursive()) c.updateDisplay();
+    });
+  gui.onChange(({ property }) => {
+    if (Object.hasOwn(PROFILES.Mittel, property)) {
+      preset.name = 'Manuell';
+      select.updateDisplay();
+    }
+  });
+  gui.add(params, 'meadow').name('Wiese · Bodendetails');
+  gui.add(params, 'plants').name('Wiese · Bewuchs');
+  gui.add(params, 'panorama').name('Himmel und Inseln');
+  gui.add(params, 'pilots').name('Fliegerfiguren');
+  gui.add(params, 'coast').name('Brandung und Flachwasser');
   gui.add(params, 'bloom').name('Leuchteffekt (Bloom)');
   gui.add(params, 'reflection').name('Wasser spiegelt');
   gui

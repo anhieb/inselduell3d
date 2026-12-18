@@ -1,3 +1,6 @@
+import { archipelago } from './archipelago.js';
+import { planting } from './planting.js';
+import { installMeadow } from './meadow.js';
 import * as THREE from 'three';
 import { Terrain } from './terrain.js';
 import { Water } from './water.js';
@@ -55,6 +58,10 @@ const display = createRenderPipeline(scene, camera); // Renderer, Bloom, Größe
 const renderer = display.renderer;
 
 const terrain = new Terrain({ seed: 7 });
+const syncMeadow = installMeadow(terrain);
+const updateIslands = archipelago(scene);
+const stillHorizon = window.matchMedia('(prefers-reduced-motion: reduce)');
+const syncPlants = planting(scene, terrain);
 scene.add(terrain.mesh);
 const env = new Environment(scene);
 const water = new Water({ level: terrain.waterLevel, floorY: terrain.floorY });
@@ -121,6 +128,13 @@ const params = {
   perf: location.search.includes('perf'), // Leistungsanzeige
   renderScale: display.scale, // Render-Auflösung (1 = voll)
   shadows: display.shadowsByDefault,
+  meadow: new URLSearchParams(location.search).get('meadow') !== '0',
+  plants:
+    new URLSearchParams(location.search).get('plants') !== '0' &&
+    new URLSearchParams(location.search).get('meadow') !== '0',
+  pilots: new URLSearchParams(location.search).get('pilots') !== '0',
+  coast: new URLSearchParams(location.search).get('coast') !== '0',
+  panorama: new URLSearchParams(location.search).get('panorama') !== '0',
   shake: rig.shakeEnabled,
   edgePan: true, // Kamera verschiebt sich, wenn die Maus am Bildschirmrand steht
   debugClick: false,
@@ -266,6 +280,7 @@ function startGame(newIsland) {
     suddenDeathTurn: params.suddenDeathTurn,
   });
   handleWorldEvents(); // z. B. altes Geschoss aus der Szene nehmen
+  water.coast.reset();
   water.setTheme(themeFor(params.theme));
   syncWater();
   hud.setFuse(null);
@@ -278,6 +293,9 @@ function startGame(newIsland) {
   state.views.clear();
   for (const w of world.worms) {
     const view = new WormView(w);
+    view.detailed = params.pilots;
+    view.reduce = stillHorizon.matches;
+    view.update(0);
     scene.add(view.mesh);
     state.views.set(w, view);
   }
@@ -315,7 +333,7 @@ function focusPoint() {
 
 /** Wasserfläche und Regler an den Wasserstand des Kerns anpassen (nur bei Änderung). */
 function syncWater() {
-  if (params.waterLevel === terrain.waterLevel) return;
+  if (params.waterLevel === terrain.waterLevel && water.mesh.position.y === terrain.waterLevel) return;
   params.waterLevel = terrain.waterLevel;
   water.setLevel(terrain.waterLevel);
   panel.refreshWaterLevel();
@@ -328,6 +346,8 @@ function handleWorldEvents() {
     switch (e.type) {
       case 'fire': {
         const w = e.shot.weapon;
+        const shooter = world.active && state.views.get(world.active);
+        if (shooter && ['bazooka', 'homing', 'shotgun'].includes(w.id)) shooter.kick = 1;
         scene.add(e.shot.mesh);
         rig.follow(e.shot.focus ?? e.shot.mesh); // Luftschlag: Blickpunkt wandert vom Flugzeug zu den Bomben
         sound[w.fireSound ?? 'launch']?.();
@@ -351,6 +371,7 @@ function handleWorldEvents() {
         rig.addShake(Math.min(1, e.radius / 6));
         break;
       case 'splash':
+        water.coast.splash(e.point, e.size);
         fx.splash(e.point, e.size);
         sound.splash();
         break;
@@ -367,10 +388,12 @@ function handleWorldEvents() {
         sound.tick();
         break;
       case 'wormDamage':
+        for (const [w, view] of state.views) if (w === e.worm) view.hit = 1;
         hud.popup(`-${e.amount}`, e.worm.head, e.kind === 'fall' ? '#ffd36b' : '#ff6b5a');
         sound.hurt();
         break;
       case 'drown':
+        water.coast.splash(e.worm.pos);
         fx.splash(new THREE.Vector3(e.worm.pos.x, terrain.waterLevel, 0));
         sound.splash();
         hud.message(`${e.worm.name} ist ertrunken`);
@@ -403,6 +426,7 @@ function handleWorldEvents() {
         }
         break;
       case 'over':
+        for (const [w, view] of state.views) view.won = w.alive && w.team === e.winner;
         aimIndicator.hide();
         targetMarker.hide();
         hud.gameOver(e.winner, e.summary, (id) => WEAPONS[id]?.name ?? id);
@@ -424,6 +448,7 @@ function onCrateEvent(e) {
   } else if (e.type === 'destroyed') {
     fx.spawnDebris(e.crate.center, 10, [0x8a6a44, 0x5d4a30], 6);
   } else if (e.type === 'sunk') {
+    water.coast.splash(e.crate.pos, 1.2);
     fx.splash(new THREE.Vector3(e.crate.pos.x, terrain.waterLevel, 0), 1.2);
   }
 }
@@ -492,6 +517,10 @@ function updateViews(dt) {
   }
   for (const [w, view] of state.views) {
     view.weapon = w === world.active && tm.canFire ? launcher.weaponId : null;
+    view.detailed = params.pilots;
+    view.reduce = stillHorizon.matches;
+    view.charge = w === world.active && launcher.charging ? launcher.power : 0;
+    view.threat = !!shot?.pos && shot.weapon.id === 'grenade' && shot.pos.distanceToSquared(w.pos) < 16;
     view.update(dt);
   }
   graves.update(dt, terrain);
@@ -552,6 +581,14 @@ function frame(timestamp) {
   perf.end('Logik');
   rig.update(dt);
   env.sky.position.copy(camera.position);
+  const light = fx.flash;
+  water.coast.uniforms.uFlare.value.set(
+    light.position.x,
+    light.position.y,
+    light.position.z,
+    Math.min(2, light.intensity / 180),
+  );
+  water.coast.sync(terrain, params.coast, state.paused ? 0 : dt * scale);
   water.update(timer.getElapsed(), camera);
   const a = world.active;
   hud.update(dt, world.worms, world.tm.canMove ? a : null);
@@ -559,6 +596,18 @@ function frame(timestamp) {
 
   // Spiegelung zuerst: das Wasser braucht das Spiegelbild dieses Bildes
   perf.begin('Zeichnen');
+  env.skyMaterial.uniforms.uPanorama.value = params.panorama;
+  updateIslands(
+    params.panorama,
+    camera,
+    terrain.waterLevel,
+    dt,
+    env.skyMaterial.uniforms.uNight.value,
+    stillHorizon.matches,
+    Math.min(1, env.sun.intensity / 3.4),
+  );
+  syncMeadow(params.meadow);
+  syncPlants(params.plants, timer.getElapsed(), world.tm.wind);
   if (params.reflection) water.renderReflection(renderer, scene, camera);
   else water.disableReflection();
   display.render(dt, params.bloom);
