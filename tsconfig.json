@@ -1,0 +1,24 @@
+{
+  // Typprüfung für JavaScript: TypeScript liest die JSDoc-Kommentare und prüft den Code,
+  // erzeugt aber keine Dateien (noEmit). Der Code bleibt reines JavaScript.
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "target": "es2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "types": ["vite/client"],
+    "skipLibCheck": true,
+    // strict: u. a. strictNullChecks - "könnte null sein" wird geprüft (Phase 11, vorher aus)
+    "strict": true,
+    // Ausnahme: Parameter ohne JSDoc-Typ bleiben erlaubt. Eingeschaltet wären es 495 Stellen. Ein Versuch mit der
+    // automatischen Korrektur von TypeScript ("Typ aus Verwendung ableiten") lieferte viele unpassende Typen
+    // (z. B. "Iterable<any> | null" für eine Liste) und zerstörte zwei JSDoc-Blöcke: zurückgenommen (Paket 4e).
+    "noImplicitAny": false,
+    "noUnusedLocals": false,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["src/**/*.js", "src/**/*.d.ts"]
+}

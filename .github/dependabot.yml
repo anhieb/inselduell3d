@@ -1,0 +1,28 @@
+# Dependabot prüft einmal pro Woche, ob es neuere Versionen der Pakete gibt,
+# und öffnet dafür automatisch Pull Requests. Die CI-Pipeline testet jeden davon.
+# Sicherheits-Updates kommen unabhängig davon sofort (in den Repo-Einstellungen aktivieren).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      # kleine Updates zusammenfassen, damit nicht für jedes Paket ein eigener PR entsteht
+      minor-und-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+
+  # Basis-Images im Dockerfile (node, nginx-unprivileged). Sind sie per Digest festgelegt
+  # (npm run pin-images), schlägt Dependabot neue Digests vor, sobald es ein neues Image gibt.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday

@@ -1,0 +1,7 @@
+# Nicht ins Build-Kontext kopieren: wird im Container neu erzeugt oder gehört nicht hinein
+node_modules
+dist
+test-results
+playwright-report
+.git
+*.log

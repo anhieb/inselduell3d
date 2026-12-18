@@ -1,0 +1,65 @@
+{
+  "_info": "Spielwerte für Worms 3D. Nach dem Ändern die Seite neu laden. Ungültige Werte werden ignoriert und in der Browser-Konsole (F12) gemeldet. Erlaubte Bereiche: siehe README.",
+
+  "physics": {
+    "_info": "Schwerkraft für Geschosse, Würmer und Trümmer (Einheiten pro Sekunde²)",
+    "gravity": 18
+  },
+
+  "worm": {
+    "_info": "walkSpeed in Einheiten/s; safeFall = Fallhöhe ohne Schaden; jumpHeight/jumpDistance = Startgeschwindigkeit des Sprungs",
+    "walkSpeed": 3.2,
+    "maxHp": 100,
+    "safeFall": 4.5,
+    "fallDamagePerUnit": 3,
+    "jumpHeight": 8.5,
+    "jumpDistance": 5
+  },
+
+  "rules": {
+    "_info": "Zeiten in Sekunden; windMax = stärkster Wind; ab suddenDeathTurn steigt das Wasser pro Runde um waterRise",
+    "turnTime": 45,
+    "retreatTime": 3,
+    "windMax": 5,
+    "suddenDeathTurn": 12,
+    "waterRise": 1.2
+  },
+
+  "weapons": {
+    "_info": "radius = Kratergröße; damage = Schaden im Zentrum; minSpeed/maxSpeed = Abschussgeschwindigkeit bei minimaler/voller Kraft; fuse = Zünder der Granate in Sekunden",
+    "bazooka": { "radius": 4.5, "damage": 50, "minSpeed": 8, "maxSpeed": 40 },
+    "grenade": { "radius": 4, "damage": 45, "minSpeed": 6, "maxSpeed": 30, "fuse": 3 },
+    "shotgun": { "_info": "damage = Schaden bei direktem Treffer (Explosionsformel), range = Reichweite des Strahls", "damage": 36, "range": 45 },
+    "dynamite": { "_info": "ammo = Stangen pro Team und Spiel", "radius": 6, "damage": 65, "ammo": 1 },
+    "airstrike": { "_info": "radius/damage pro Bombe; ammo = Luftschläge pro Team und Spiel; bombs = Bomben pro Luftschlag", "radius": 2.6, "damage": 20, "ammo": 1, "bombs": 5 }
+  },
+
+  "crates": {
+    "_info": "Kisten zwischen den Runden: chance = Wahrscheinlichkeit pro Runde (0 = nie), maxOnMap = höchstens gleichzeitig, health = Lebenspunkte pro Kiste, ammoShare = Anteil der Munitionskisten",
+    "chance": 0.45,
+    "maxOnMap": 3,
+    "health": 25,
+    "ammoShare": 0.35
+  },
+
+  "barrels": {
+    "_info": "Explosive Fässer zu Spielbeginn: count = Anzahl (0 = keine), radius/damage der Explosion",
+    "count": 3,
+    "radius": 4.5,
+    "damage": 40
+  },
+
+  "mines": {
+    "_info": "Minen zu Spielbeginn: count = Anzahl (0 = keine), radius/damage der Explosion",
+    "count": 4,
+    "radius": 3.2,
+    "damage": 35
+  },
+
+  "ai": {
+    "_info": "Streuung der KI: angleNoise in Radiant, powerNoise als Anteil der Kraft. Größer = ungenauer.",
+    "leicht": { "angleNoise": 0.16, "powerNoise": 0.12 },
+    "mittel": { "angleNoise": 0.06, "powerNoise": 0.05 },
+    "schwer": { "angleNoise": 0.012, "powerNoise": 0.01 }
+  }
+}

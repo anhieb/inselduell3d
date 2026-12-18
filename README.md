@@ -1,0 +1,174 @@
+# Worms 3D
+
+Worms-Klon in 2.5D/3D mit **three.js** für das Fach *Interaktive Grafikanwendungen*.
+Das Gameplay bleibt rundenbasiert und läuft auf einer Linie (X/Y), das Gelände hat aber echte Tiefe (Z),
+Licht, Schatten, Wasser-Shader und eine bewegliche Kamera.
+
+
+## Starten
+
+```bash
+npm install
+npm run dev      # öffnet http://localhost:5173
+npm test         # Logik-Tests (Regeln, Physik, KI, ...)
+npm run build    # fertiger Ordner dist/
+```
+
+Voraussetzung: Node.js 20 oder neuer.
+
+### Browser-Tests (End-to-End)
+
+Einmalig den Test-Browser installieren, danach laufen die Tests mit einem Befehl:
+
+```bash
+npx playwright install chromium   # nur einmal
+npm run test:e2e                  # baut das Spiel, startet es und spielt alle Szenarien durch (ca. 20 Minuten)
+npm run test:all                  # Logik-Tests + Build + Browser-Tests
+```
+
+Playwright startet das fertige Spiel selbst (kein `npm run dev` nötig) und bedient es per Tastatur und Maus.
+Weil WebGL dabei per Software läuft (wie später auf dem CI-Server), dauert ein Durchlauf mehrere Minuten.
+Schlägt ein Test fehl, liegen Screenshot und Ablaufprotokoll in `test-results/`.
+
+
+## Steuerung
+
+| Eingabe | Wirkung |
+|---|---|
+| `←` `→` (oder `A` `D`) | laufen (dreht auch die Blickrichtung) |
+| `↑` `↓` (oder `W` `S`) | Zielwinkel ändern |
+| Leertaste halten / loslassen | Kraft aufladen / feuern (bei voller Kraft automatisch) |
+| `Tab` | nächste Waffe |
+| `B` / Rechtsklick | Waffenmenü, dann `1`–`6` oder Klick |
+| Ninja-Seil | `Leertaste` einhaken/loslassen, `←` `→` schwingen, `↑` `↓` Seil einziehen/ausfahren |
+| Luftschlag | `←` `→` oder Mausklick = Ziel setzen, `Leertaste` = anfordern (1x pro Spiel) |
+| `Enter` / `Backspace` | Sprung nach vorne / Salto rückwärts |
+| `M` | Ton an/aus |
+| `N` | neues Spiel auf neuer Insel |
+| `Q` / `E` oder Maus an den Bildschirmrand | Kamera nach links / rechts schieben (Randscrollen abschaltbar unter Einstellungen → Barrierefreiheit) |
+| `F` | Kamera zurück zum aktiven Wurm |
+| Mausrad | zoomen, und zwar dorthin, wo der Mauszeiger steht |
+| Maus ziehen | links: Kamera drehen · Mausrad oder rechte Taste gedrückt: verschieben |
+| `1` `2` `3` | Seitenansicht und Schrägansicht am aktiven Wurm / Übersicht über die ganze Insel |
+| Einstellungen (rechts oben) | Neues Spiel, Modus (gegen KI / zu zweit), KI-Stärke, Würmer pro Team, Rundenzeit, Tageszeit; unter „Debug“: Wasserstand, Kraterradius, Drahtgitter, Klick-Explosion |
+
+Debug-Zugriff in der Browser-Konsole (F12): Bei `npm run dev` oder mit `?debug` in der Adresse gibt es `game`, z. B. `game.terrain.explode(0, 8, 0, 5)`.
+
+Beim Start erscheint ein **Startmenü** (Modus, KI-Stärke, Würmer pro Team). Mit **Esc** öffnet sich im Spiel
+die **Pause** mit allen Tasten, Neustart und Rückkehr zum Hauptmenü. Verliert das Fenster den Fokus, pausiert das Spiel automatisch.
+
+Beim Zielen zeigt eine **gepunktete Flugbahn** die ersten Flugmeter (nur Schwerkraft, den Wind muss man selbst einschätzen).
+Beim Aufladen wächst sie mit, danach zeigt sie die zuletzt benutzte Kraft. Der aktive Wurm hält seine **Waffe** sichtbar
+in Zielrichtung.
+
+
+## Projektstruktur
+
+| Datei | Aufgabe |
+|---|---|
+| `src/terrain.js` | Zerstörbares Heightfield: Generierung, Höhenabfrage, Explosion, Raycast, Mesh-Update |
+| `src/water.js` | Wasser-Shader (Wellen, Fresnel, Sonnenglanz, Nebel, Spiegelung) + Meeresboden |
+| `src/environment.js` | Himmel-Shader mit prozeduralen Wolken, Sonne/Mond, Schatten, Nebel, Tageszeit |
+| `src/camera.js` | Kamera-Modi: frei, Perspektivwechsel, Verfolgung, Einschlags-Zoom, Wackeln |
+| `src/effects.js` | Explosion: Feuer, Lichtblitz, Trümmer (InstancedMesh), Rauch |
+| `src/projectile.js` | Bazooka-Rakete mit eigener Ballistik (Schwerkraft + Wind), Treffer auf Würmer |
+| `src/grenade.js` | Granate: Abprallen an der Geländenormale, Rollen, Zünder, kein Wind |
+| `src/weapons.js` | Waffenwerte und je Waffe: echtes Geschoss erzeugen / Flug vorausberechnen |
+| `src/sound.js` | Alle Klänge per Web Audio API erzeugt (keine Audiodateien) |
+| `src/worm.js` | Wurm-Logik: Laufen, Springen, Fallen, Hangneigung, Schaden, Rückstoß, Ertrinken, Startplätze |
+| `src/worm-view.js` | Wurm-Darstellung: 3D-Modell und Animation (liest nur den Zustand aus worm.js) |
+| `src/physics.js` | Physikalische Konstanten (Schwerkraft, Teilschritt) an einer Stelle |
+| `src/launcher.js` | Waffe des aktiven Wurms: Waffenwahl, Aufladen, Abfeuern, fliegendes Geschoss |
+| `src/ai-controller.js` | Ablauf eines KI-Zugs über mehrere Frames: denken, zielen, aufladen |
+| `src/input.js` | Tastatur und Maus (gehaltene Tasten und einzelne Tastendrücke) |
+| `src/menu.js` | Startmenü und Pausenmenü (HTML-Overlay), per Tastatur bedienbar |
+| `src/prefs.js` | Einstellungen des Startmenüs im Browser merken (geprüft beim Laden) |
+| `src/graves.js` | Grabsteine (fallen mit, werden beim Neustart freigegeben) |
+| `src/hud.js` | HTML-Overlay: Namensschilder, Schadenszahlen, Team-Leisten, Meldungen |
+| `src/game.js` | Rundenlogik ohne Grafik: Phasen, Teamwechsel, Zeitlimit, Wind, Sieg |
+| `src/aim.js` | Fadenkreuz und Kraftbalken |
+| `src/ai.js` | Computergegner: Schussplanung per Simulation, Bewertung, Streuung |
+| `src/config.js` | Liest `settings.json`, prüft jeden Wert gegen das Schema und übernimmt die gültigen |
+| `src/wind.js` | Sichtbarer Wind: treibende Teilchen in Windrichtung |
+| `src/airstrike.js` | Luftschlag: Abwurfberechnung, Flugzeug und Bomben, Vorausberechnung für die KI, Zielmarkierung |
+| `public/settings.json` | Spielwerte zum Anpassen von Hand |
+| `src/crates.js` / `src/crate-view.js` | Kisten: Abwurf, Fallschirm, Aufsammeln, Zerstörung / Darstellung |
+| `src/render-pipeline.js` | Renderer, Post-Processing (Bloom), Fenstergröße |
+| `src/settings-panel.js` | Einstellungsleiste (lil-gui), meldet Änderungen über Aktionen |
+| `src/controls.js` | Steuerung des aktiven Wurms: Tasten und Maus des Menschen bzw. KI |
+| `src/dispose.js` | Grafikspeicher freigeben (gemeinsam für alle Objekte) |
+| `src/shotgun.js` | Schrotflinte: Strahl-Treffer (`traceRay`) für Spiel und KI, Leuchtspur |
+| `src/mines.js` / `src/mine-view.js` | Minen: Verteilen, Auslösen, Kettenreaktion / Darstellung |
+| `src/weapon-menu.js` | Waffenmenü (HTML-Overlay) mit Munition und Erklärung |
+| `src/rope.js` / `src/rope-view.js` | Ninja-Seil: Abschießen, Werte / Darstellung (die Pendelphysik steht in `worm.js`) |
+| `src/stats.js` | Spielstatistik ohne Grafik: Schaden, Treffer, Ausgeschaltete, Lieblingswaffe je Team |
+| `src/perf.js` | Leistungsmessung im Spiel: Zeit je Abschnitt (Logik, KI, Zeichnen), Spitzenwerte |
+| `src/dom.js` | Hilfsfunktion für HTML-Elemente mit klarer Fehlermeldung |
+| `src/homing.js` / `src/teleport.js` | Zielsuchende Rakete (Lenkung, Vorausberechnung) / Teleporter |
+| `src/barrels.js` / `src/barrel-view.js` | Explosive Fässer: Auslösen, Kettenreaktion / Darstellung |
+| `src/themes.js` | Gelände-Themen (Wiese, Wüste, Winter) als Daten |
+| `src/touch.js` | Bildschirmknöpfe für Handy und Tablet |
+| `src/slowmo.js` | Zeitlupe bei tödlichen Treffern |
+| `src/teams.js` | Teams je Modus und Anzahl (2–4), Farben und Zeichen, Kontrastberechnung nach WCAG |
+| `src/world.js` | Spielkern ohne Grafik: Teams, Würmer, Runden, Waffen, KI, Kisten, Minen, Fässer, Statistik; fester Zeitschritt; Ereignisse für die Darstellung |
+| `src/main.js` | Verbindet Kern mit Bild, Klang und Eingabe: Ereignisse in Effekte übersetzen, Bildschleife, Einstellungen |
+| `e2e/*.spec.js` | Browser-Tests mit Playwright (Menü, Schuss, Pause, KI-Zug, Granate, Spielende, Debug-Zugriff, CSP, settings.json, Bloom und Wind, Luftschlag) |
+| `playwright.config.js` | Einstellungen der Browser-Tests (startet das gebaute Spiel automatisch) |
+| `.github/workflows/ci.yml` | CI/CD-Pipeline für GitHub Actions |
+| `.github/dependabot.yml` | Wöchentliche Update-Vorschläge für Pakete und Actions |
+| `scripts/sbom.mjs` | SBOM erzeugen (CycloneDX) und Lizenzen prüfen |
+| `scripts/bench.mjs` | Leistung der Spiellogik ohne Browser messen (`npm run bench`) |
+| `scripts/match.mjs` / `scripts/balance.mjs` | Partie KI gegen KI ohne Browser / Balancing-Simulation mit Bericht (`npm run balance`) |
+| `test/*.test.mjs` | Automatische Tests der Spiellogik (144 Tests) |
+
+
+## Qualität und Werkzeuge
+
+| Befehl | Was es prüft oder macht |
+|---|---|
+| `npm run lint` | ESLint: Fehlerquellen und fragwürdige Stellen |
+| `npm run format:check` | Prettier: einheitliches Format |
+| `npm run typecheck` | TypeScript prüft die JSDoc-Typen (Modus `strict`) |
+| `npm test` | 144 Logik-Tests ohne Browser, wenige Sekunden |
+| `npm run test:e2e` | 27 Browser-Tests mit Playwright inklusive Bildvergleich |
+| `npm run balance` | 200 Partien KI gegen KI, Auswertung je Waffe |
+| `npm run bench` | Leistung von Gelände, Physik und KI messen |
+| `npm run pin-images` | Docker-Images auf ihren Digest festlegen (vor dem ersten Hochladen einmal ausführen) |
+| `npm run test:all` | alles nacheinander, wie in der Pipeline |
+
+## Auf GitHub hochladen
+
+0. **Einmal vorher:** `npm run pin-images` trägt die Prüfsummen der Docker-Images in `Dockerfile` und Pipeline ein.
+   Die geänderten Dateien mit committen (`git add -A`, `git commit -m "Docker-Images per Digest"`).
+1. **Git installieren** (einmalig): <https://git-scm.com/download/win>, alle Voreinstellungen übernehmen.
+   Danach in einem neuen Terminal: `git --version`.
+2. **Name und E-Mail für eigene Commits** (einmalig):
+   ```
+   git config --global user.name "Dein Name"
+   git config --global user.email "deine@mail.de"
+   ```
+3. **Leeres Repository auf GitHub anlegen**: <https://github.com/new>, Name z. B. `worms3d`,
+   Sichtbarkeit **Public** (GitHub Pages ist bei kostenlosen Konten nur für öffentliche Repositories frei),
+   **kein** README, keine .gitignore, keine Lizenz hinzufügen (sonst gibt es beim ersten Push einen Konflikt).
+4. **Hochladen** im Projektordner:
+   ```
+   cd C:\Users\AnHieb\Desktop\worms3d
+   git remote add origin https://github.com/anhieb/worms3d.git
+   git push -u origin main
+   ```
+   Beim ersten Push öffnet sich ein Browserfenster zur Anmeldung bei GitHub.
+5. **GitHub Pages einschalten**: im Repository *Settings → Pages → Build and deployment → Source: „GitHub Actions“*.
+6. **Pipeline beobachten**: Reiter *Actions*. Beim nächsten Push (oder *Run workflow*) laufen Audit, Lint, Format,
+   Tests, Build, Browser-Tests und das Veröffentlichen. Das Spiel liegt dann unter
+   `https://anhieb.github.io/worms3d/`.
+
+Danach ist der Alltag: ändern → `git add -A` → `git commit -m "Was geändert wurde"` → `git push`.
+
+
+## Dokumentation
+
+| Datei | Inhalt |
+|---|---|
+| [docs/projekttagebuch.md](docs/projekttagebuch.md) | Alle Entwicklungsschritte und Phasen mit Entscheidungen, Messwerten und gefundenen Fehlern |
+| [docs/grafik-und-entscheidungen.md](docs/grafik-und-entscheidungen.md) | Grafikkonzepte für die Präsentation, Entscheidungen und bewusste Grenzen |
+| `Worms3D_Softwareentwicklung_erklaert.pdf` | ausführliche Erklärung des ganzen Projekts (separat geliefert) |

@@ -1,0 +1,93 @@
+import GUI from 'lil-gui';
+import { DIFFICULTY } from './ai.js';
+import { MODES, MAX_TEAMS } from './teams.js';
+import { THEME_NAMES } from './themes.js';
+
+// ---------------------------------------------------------------------------
+// Einstellungsleiste oben rechts (lil-gui).
+//
+// Die Leiste kennt das Spiel nicht: Sie ändert Werte in "params" und ruft für alles,
+// was sofort wirken soll, eine der übergebenen Aktionen auf (wie die Hooks beim Launcher).
+// ---------------------------------------------------------------------------
+
+/**
+ * @param {Record<string, any>} params die Einstellungswerte (werden direkt geändert)
+ * @param {object} on Aktionen
+ * @param {(newIsland: boolean) => void} on.startGame
+ * @param {() => void} on.environment Tageszeit geändert
+ * @param {(v: number) => void} on.turnTime
+ * @param {(v: number) => void} on.suddenDeathTurn
+ * @param {(v: number) => void} on.clouds
+ * @param {(v: number) => void} on.volume
+ * @param {(v: number) => void} on.waterLevel
+ * @param {(v: boolean) => void} on.wireframe
+ * @param {() => void} on.accessibility Große Schrift oder Bildschirmwackeln geändert
+ * @param {(v: number) => void} on.renderScale Render-Auflösung geändert
+ * @param {(v: boolean) => void} on.shadows Schatten an/aus
+ */
+export function createSettingsPanel(params, on) {
+  const gui = new GUI({ title: 'Worms 3D – Einstellungen' });
+  gui.add(params, 'newGame').name('Neues Spiel, neue Insel (N)');
+  gui
+    .add(params, 'mode', MODES)
+    .name('Modus')
+    .onChange(() => on.startGame(false));
+  gui
+    .add(params, 'theme', THEME_NAMES)
+    .name('Insel')
+    .onChange(() => on.startGame(true));
+  gui
+    .add(params, 'teams', 2, MAX_TEAMS, 1)
+    .name('Teams')
+    .onFinishChange(() => on.startGame(false));
+  gui
+    .add(params, 'difficulty', Object.keys(DIFFICULTY))
+    .name('KI-Stärke')
+    .onChange(() => (params.aiLevels = undefined)); // gilt dann für alle KI-Teams
+  gui.add(params, 'restart').name('Gleiche Insel neu starten');
+  gui
+    .add(params, 'wormsPerTeam', 1, 4, 1)
+    .name('Würmer pro Team')
+    .onFinishChange(() => on.startGame(false));
+  gui.add(params, 'turnTime', 10, 90, 5).name('Rundenzeit (s)').onFinishChange(on.turnTime);
+  gui.add(params, 'suddenDeathTurn', 2, 40, 1).name('Sudden Death ab Runde').onFinishChange(on.suddenDeathTurn);
+  gui.add(params, 'hour', 0, 24, 0.1).name('Tageszeit (h)').onChange(on.environment);
+  gui.add(params, 'clouds', 0, 1, 0.05).name('Bewölkung').onChange(on.clouds);
+  gui.add(params, 'bloom').name('Leuchteffekt (Bloom)');
+  gui.add(params, 'reflection').name('Wasser spiegelt');
+  gui
+    .add(params, 'renderScale', { 'voll (100 %)': 1, '75 %': 0.75, 'halb (50 %)': 0.5 })
+    .name('Auflösung')
+    .onChange(on.renderScale);
+  gui.add(params, 'shadows').name('Schatten').onChange(on.shadows);
+  gui.add(params, 'slowmo').name('Zeitlupe bei K.o.');
+  gui.add(params, 'volume', 0, 1, 0.05).name('Lautstärke (M = stumm)').onChange(on.volume);
+
+  const fA11y = gui.addFolder('Barrierefreiheit');
+  fA11y.add(params, 'bigUi').name('Große Schrift').onChange(on.accessibility);
+  fA11y.add(params, 'shake').name('Bildschirmwackeln').onChange(on.accessibility);
+  fA11y.add(params, 'edgePan').name('Kamera am Bildschirmrand').onChange(on.accessibility);
+
+  const fDebug = gui.addFolder('Debug');
+  const waterCtrl = fDebug.add(params, 'waterLevel', -3, 12, 0.1).name('Wasserstand').onChange(on.waterLevel);
+  fDebug.add(params, 'wireframe').name('Drahtgitter').onChange(on.wireframe);
+  fDebug.add(params, 'debugClick').name('Klick = Explosion');
+  fDebug.add(params, 'perf').name('Leistung anzeigen');
+  fDebug.add(params, 'camSide').name('Kamera: Seite (1)');
+  fDebug.add(params, 'camAngled').name('Kamera: Schräg (2)');
+  fDebug.add(params, 'camTop').name('Kamera: Übersicht (3)');
+  fDebug.close();
+  gui.close(); // eingeklappt: Spielen geht über das Startmenü
+
+  return {
+    gui,
+    /** Anzeige aller Regler aktualisieren (nachdem params von außen geändert wurde). */
+    refresh() {
+      for (const c of gui.controllersRecursive()) c.updateDisplay();
+    },
+    /** Nur den Wasserstand-Regler aktualisieren (ändert sich im Spiel oft). */
+    refreshWaterLevel() {
+      waterCtrl.updateDisplay();
+    },
+  };
+}

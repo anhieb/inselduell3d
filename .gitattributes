@@ -1,0 +1,6 @@
+# Zeilenenden im Repository immer LF (Linux/macOS-Stil), auch wenn unter Windows gearbeitet wird.
+# Sonst meldet Prettier auf Windows jede Datei als "falsch formatiert" (CRLF statt LF).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
