@@ -53,7 +53,7 @@ async function renderFixed(page, o) {
 test.describe('Bildvergleich', () => {
   test.beforeEach(async ({ page }) => {
     // Volle Auflösung und Schatten, damit auch feine Grafikfehler auffallen
-    await openGame(page, { query: '&scale=1&shadows=1&bloom=0&reflect=0' });
+    await openGame(page, { query: '&pilots=0&coast=0&panorama=0&meadow=0&scale=1&shadows=1&bloom=0&reflect=0' });
     await startFromMenu(page, { worms: 2 });
     // Gleiche Insel wie immer: Startwert setzen und neu starten, dann warten, bis alle Würmer liegen
     await page.evaluate((seed) => {

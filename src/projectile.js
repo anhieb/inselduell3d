@@ -1,3 +1,4 @@
+import { trim } from './gear.js';
 import * as THREE from 'three';
 import { disposeTree } from './dispose.js';
 import { PHYSICS } from './physics.js';
@@ -38,7 +39,7 @@ export class Projectile {
     flame.scale.set(1, 1.8, 1);
     body.castShadow = true;
     nose.castShadow = true;
-    group.add(body, nose, flame);
+    group.add(body, nose, flame, trim('rocket'));
     return group;
   }
 

@@ -1,3 +1,4 @@
+import { createRenderer } from './graphics-start.js';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -59,7 +60,7 @@ export function renderScale(search) {
  * @param {THREE.PerspectiveCamera} camera
  */
 export function createRenderPipeline(scene, camera) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  const renderer = createRenderer();
   let scale = renderScale(location.search);
   const pixelRatio = () => Math.min(window.devicePixelRatio, 2) * scale;
   renderer.setPixelRatio(pixelRatio());

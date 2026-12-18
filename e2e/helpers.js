@@ -63,7 +63,7 @@ export async function startFromMenu(page, { mode = 'Gegen KI', difficulty = 'mit
   if (mode !== 'Zu zweit' || teams > 2) await pick('difficulty', difficulty);
   await pick('wormsPerTeam', String(worms));
   await menu.getByRole('button', { name: 'Spiel starten' }).click();
-  await page.waitForFunction(() => !game.menu.open && game.tm.phase === 'aim');
+  await page.waitForFunction(() => !game.menu.open && game.tm.phase === 'aim' && !!game.active);
 }
 
 /** Rundenzeit sehr lang machen, damit langsame Test-Rechner nicht in ein Zeitlimit laufen. */

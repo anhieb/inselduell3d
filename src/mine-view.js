@@ -1,3 +1,4 @@
+import { trim } from './gear.js';
 import * as THREE from 'three';
 
 // ---------------------------------------------------------------------------
@@ -8,6 +9,7 @@ import * as THREE from 'three';
 export class MineViews {
   constructor(scene) {
     this.scene = scene;
+    this._trim = trim('mine');
     this.views = new Map();
     this.time = 0;
     this._bodyGeo = new THREE.CylinderGeometry(0.32, 0.38, 0.16, 16);
@@ -33,8 +35,9 @@ export class MineViews {
         body.position.y = 0.08;
         body.castShadow = true;
         const light = new THREE.Mesh(this._lightGeo, new THREE.MeshBasicMaterial({ color: 0xff2020 }));
-        light.position.y = 0.18;
+        light.position.y = 0.23;
         group.add(body, light);
+        group.add(this._trim.clone());
         this.scene.add(group);
         v = { group, light, phase: Math.random() * 3 };
         this.views.set(m, v);

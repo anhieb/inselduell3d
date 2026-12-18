@@ -1,3 +1,4 @@
+import { Coast, coastGLSL, coastColor } from './coast.js';
 import * as THREE from 'three';
 
 // ---------------------------------------------------------------------------
@@ -50,6 +51,7 @@ const FRAG = /* glsl */ `
   uniform float uReflect;
   varying vec3 vWorld;
 
+  ${coastGLSL}
   // Gradient einer Sinuswelle amp*sin(dot(p,dir)*freq + t*speed) nach p
   vec2 waveGrad(vec2 p, vec2 dir, float freq, float speed, float amp) {
     return dir * (amp * freq * cos(dot(p, dir) * freq + uTime * speed));
@@ -65,6 +67,8 @@ const FRAG = /* glsl */ `
     g += waveGrad(p, vec2(-0.95,  0.31), 3.10, 3.40, 0.020);
     g += waveGrad(p, vec2( 0.60,  0.80), 5.20, 4.30, 0.010);
 
+    float crest=0.;
+    if(uCoast && uRingsUsed>0) crest=rings(p,g);
     vec3 N = normalize(vec3(-g.x, 1.0, -g.y));
     vec3 V = normalize(cameraPosition - vWorld);
     float ndv = max(dot(N, V), 0.0);
@@ -89,6 +93,7 @@ const FRAG = /* glsl */ `
 
     float alpha = clamp(0.58 + 0.35 * fres + spec, 0.0, 1.0);
 
+    ${coastColor}
     // Nebel-Staerke Richtung Horizont (gleiche Werte wie scene.fog)
     float fd = length(vWorld - cameraPosition);
     float fog = smoothstep(uFogRange.x, uFogRange.y, fd);
@@ -106,6 +111,7 @@ const FRAG = /* glsl */ `
 
 export class Water {
   constructor({ level = 0, floorY = -10, size = 700, segments = 300, fogNear = 90, fogFar = 330 } = {}) {
+    this.coast = new Coast();
     this.size = size;
     this.step = size / segments;
     this._refl = null; // Spiegelung: wird beim ersten renderReflection() angelegt
@@ -127,6 +133,7 @@ export class Water {
       transparent: true,
       depthWrite: false,
       uniforms: {
+        ...this.coast.uniforms,
         uTime: { value: 0 },
         uLightDir: { value: new THREE.Vector3(0, 1, 0) },
         uLightColor: { value: new THREE.Color(1, 1, 1) },

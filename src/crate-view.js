@@ -1,3 +1,4 @@
+import { trim } from './gear.js';
 import * as THREE from 'three';
 import { CRATES } from './crates.js';
 
@@ -48,6 +49,7 @@ function faceTexture(type) {
 export class CrateViews {
   constructor(scene) {
     this.scene = scene;
+    this._trim = trim('crate', CRATES.size);
     this.views = new Map(); // Crate -> { group, box, chute }
     this.time = 0;
     const box = new THREE.BoxGeometry(CRATES.size, CRATES.size, CRATES.size);
@@ -84,6 +86,7 @@ export class CrateViews {
     canopy.castShadow = true;
     chute.add(canopy, new THREE.LineSegments(this._linesGeo, this._linesMat));
     group.add(box, chute);
+    group.add(this._trim.clone());
     this.scene.add(group);
     const v = { group, box, chute, phase: Math.random() * 6 };
     this.views.set(crate, v);

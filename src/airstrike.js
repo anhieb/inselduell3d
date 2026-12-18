@@ -1,3 +1,4 @@
+import { aircraft } from './gear.js';
 import * as THREE from 'three';
 import { disposeTree } from './dispose.js';
 import { PHYSICS } from './physics.js';
@@ -82,7 +83,9 @@ export class AirStrike {
     this.age = 0;
 
     this.mesh = new THREE.Group();
-    this.plane = createPlaneMesh();
+    const { root, rotor } = aircraft();
+    this.plane = root;
+    this.plane.userData.prop = rotor;
     this.plane.position.set(this.drops[0].pos.x - dir * AIRSTRIKE.approach, AIRSTRIKE.altitude, 0);
     this.plane.rotation.y = dir > 0 ? 0 : Math.PI;
     this.mesh.add(this.plane);
@@ -111,6 +114,7 @@ export class AirStrike {
 
   update(dt, terrain, wind = 0, gravity = PHYSICS.gravity, hitTest = null) {
     this.age += dt;
+    this.plane.rotation.x = 0.14 + 0.07 * Math.sin(this.age * 2.7);
     this.plane.userData.prop.rotation.x += dt * 45;
     // Flugzeug weiterfliegen lassen und beim Überfliegen des Abwurfpunkts ausklinken
     const p = this.plane.position;
@@ -171,27 +175,6 @@ export class AirStrike {
     this._bombMat.dispose();
     disposeTree(this.plane);
   }
-}
-
-/** Einfaches Flugzeug aus Grundkörpern (zeigt in +x). */
-function createPlaneMesh() {
-  const g = new THREE.Group();
-  const body = new THREE.MeshStandardMaterial({ color: 0x6f7f5a, roughness: 0.6, metalness: 0.2 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x3d4635, roughness: 0.7 });
-  const fuselage = new THREE.Mesh(new THREE.CapsuleGeometry(0.55, 4.2, 6, 12), body);
-  fuselage.rotation.z = Math.PI / 2;
-  const wing = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.12, 7.5), body);
-  wing.position.x = 0.3;
-  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.1, 2.6), dark);
-  tail.position.x = -2.3;
-  const fin = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.2, 0.1), dark);
-  fin.position.set(-2.3, 0.6, 0);
-  const prop = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.6, 0.18), dark);
-  prop.position.x = 2.85;
-  g.add(fuselage, wing, tail, fin, prop);
-  g.traverse((o) => (o.castShadow = true));
-  g.userData.prop = prop;
-  return g;
 }
 
 /**
