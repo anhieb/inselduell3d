@@ -768,3 +768,9 @@ Inselrand (`rig.panLimit`); der Kamera-Test prüft das mit.
 
 Außerdem meldete `npm audit` vor dem Hochladen zwei neue kritische Lücken in Entwicklungswerkzeugen (`vite`,
 `cross-spawn`). `npm audit fix` hat sie innerhalb der erlaubten Versionen behoben.
+
+Im zweiten Lauf waren alle Tests grün, aber der Trivy-Scan stoppte die Pipeline: 77 hohe und kritische Lücken
+im Container-Image, alle in Systembibliotheken des Basis-Images (busybox, curl, brotli …), keine im Spielcode.
+Ursache: `nginx-unprivileged:1.29-alpine` wird nicht mehr gepflegt. Lösung: Basis-Image `1.31-alpine` und
+`apk upgrade` beim Bauen, damit auch Updates ankommen, die nach dem Basis-Image erschienen sind. Genau dafür ist
+der Scan da: Ein Image, das gestern sauber war, kann heute bekannte Lücken haben.

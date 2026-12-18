@@ -110,7 +110,7 @@ jobs:
       # Bewusst als festes Container-Image 0.69.3 und NICHT als trivy-action: Im Maerz 2026 wurden
       # trivy-action-Tags und Trivy 0.69.4-0.69.6 kompromittiert (CVE-2026-33634). 0.69.3 ist nicht
       # betroffen. Noch sicherer ist ein Pin auf den Digest (aquasec/trivy:0.69.3@sha256:...):
-      # scripts/pin-images.sh traegt ihn ein.
+      # npm run pin-images (scripts/pin-images.mjs) traegt ihn ein.
       - name: Sicherheits-Scan mit Trivy (bricht bei hohen oder kritischen Luecken ab)
         run: >
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.69.3@sha256:bcc376de8d77cfe086a917230e818dc9f8528e3c852f7b1aff648949b6258d1c

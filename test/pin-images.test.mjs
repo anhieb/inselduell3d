@@ -15,7 +15,7 @@ test('pin-images: Dockerfile und Trivy bekommen einen Digest, das eigene Image n
   const { text, changes } = await pinText(docker, fake);
   assert.equal(changes.length, 2);
   assert.match(text, /FROM node:22-alpine@sha256:[a-f0-9]{64} AS build/);
-  assert.match(text, /FROM nginxinc\/nginx-unprivileged:1\.29-alpine@sha256:[a-f0-9]{64} AS runtime/);
+  assert.match(text, /FROM nginxinc\/nginx-unprivileged:[\w.-]+-alpine@sha256:[a-f0-9]{64} AS runtime/);
 
   const ci = readFileSync('.github/workflows/ci.yml', 'utf8');
   const r = await pinText(ci, fake);
