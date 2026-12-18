@@ -10,7 +10,7 @@
 # ---------------------------------------------------------------------------
 
 # ---- Stufe 1: bauen ----
-FROM node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS build
+FROM node:25-alpine@sha256:bdf2cca6fe3dabd014ea60163eca3f0f7015fbd5c7ee1b0e9ccb4ced6eb02ef4 AS build
 WORKDIR /app
 # Erst nur die Paketlisten kopieren: Docker kann "npm ci" dann aus dem Cache nehmen,
 # solange sich die Abhängigkeiten nicht ändern (schnellere Builds).
