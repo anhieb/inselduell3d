@@ -774,3 +774,7 @@ im Container-Image, alle in Systembibliotheken des Basis-Images (busybox, curl, 
 Ursache: `nginx-unprivileged:1.29-alpine` wird nicht mehr gepflegt. Lösung: Basis-Image `1.31-alpine` und
 `apk upgrade` beim Bauen, damit auch Updates ankommen, die nach dem Basis-Image erschienen sind. Genau dafür ist
 der Scan da: Ein Image, das gestern sauber war, kann heute bekannte Lücken haben.
+
+### Grafik-Update und ein alter Timing-Fehler
+
+Die Grafik (Küste, Inseln im Hintergrund, Flugzeug, Ausrüstung der Würmer) hat ChatGPT überarbeitet, als eigene Verzweigung `grafik-update` mit eigenen Tests. Die Pipeline war auf der Verzweigung und im Pull Request #12 grün, nach dem Merge auf `main` aber rot: Zwei Browser-Tests sahen nach einem Rundenwechsel noch den alten Wurm als aktiv. Ursache war ein Fehler im Spielkern, den es seit dem Umbau zu `World` gab: Der Rundenwechsel wurde am Ende eines Rechenschritts gesetzt, `world.active` aber erst am Anfang des nächsten. Endete ein Bild genau dazwischen, passte beides für ein Bild nicht zusammen. Mit der neuen Grafik ändert sich das Timing der Bilder, deshalb fiel es jetzt auf. Lösung: Der Spielkern übernimmt den Rundenwechsel sofort im selben Schritt. Ein neuer Unit-Test prüft das ohne Browser und schlägt mit dem alten Code fehl.

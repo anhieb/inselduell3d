@@ -105,3 +105,21 @@ test('Spielkern: Schuss läuft durch Launcher, Runde wechselt danach', () => {
   for (let i = 0; i < 60 * 30 && world.active === first; i++) world.advance(STEP);
   assert.notEqual(world.active, first, 'nächster Wurm ist dran');
 });
+
+test('Spielkern: sobald eine Runde beginnt, ist auch der richtige Wurm aktiv (kein Bild Verzögerung)', () => {
+  // Früher wechselte world.active erst im Schritt NACH dem Rundenbeginn. Endete ein Bild genau
+  // dazwischen, stand die Runde schon auf "zielen", aktiv war aber noch der alte Wurm.
+  const world = newWorld();
+  assert.equal(world.active, world.tm.current, 'direkt nach dem Start');
+  let checked = 0;
+  for (let turn = 0; turn < 3; turn++) {
+    const n = world.tm.turnNumber;
+    world.tm.timeLeft = STEP / 2; // Runde sofort beenden
+    for (let i = 0; i < 60 * 20 && world.tm.turnNumber === n; i++) world.advance(STEP);
+    assert.ok(world.tm.turnNumber > n, 'neue Runde hat begonnen');
+    assert.equal(world.tm.phase, 'aim');
+    assert.equal(world.active, world.tm.current, `Runde ${world.tm.turnNumber}`);
+    checked++;
+  }
+  assert.equal(checked, 3);
+});

@@ -143,6 +143,7 @@ export class World {
     this.lastTick = 0;
     this.acc = 0;
     this.tm.start();
+    this._handleTurnEvents(); // erster Wurm ist sofort aktiv
   }
 
   _spawn(seed, wormsPerTeam) {
@@ -271,6 +272,9 @@ export class World {
     }
 
     tm.update(dt, this.busy());
+    // Rundenwechsel sofort übernehmen, nicht erst im nächsten Schritt: sonst stünde die Runde schon
+    // auf "zielen", world.active aber noch auf dem alten Wurm (bis zum nächsten Bild sichtbar).
+    this._handleTurnEvents();
     T.coolDown(dt); // Glut in frischen Kratern verblasst
   }
 
