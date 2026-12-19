@@ -9,7 +9,7 @@
   "worm": {
     "_info": "walkSpeed in Einheiten/s; safeFall = Fallhöhe ohne Schaden; jumpHeight/jumpDistance = Startgeschwindigkeit des Sprungs",
     "walkSpeed": 3.2,
-    "maxHp": 100,
+    "maxHp": 150,
     "safeFall": 4.5,
     "fallDamagePerUnit": 3,
     "jumpHeight": 8.5,
@@ -21,7 +21,7 @@
     "turnTime": 45,
     "retreatTime": 3,
     "windMax": 5,
-    "suddenDeathTurn": 12,
+    "suddenDeathTurn": 20,
     "waterRise": 1.2
   },
 
@@ -31,7 +31,7 @@
     "grenade": { "radius": 4, "damage": 45, "minSpeed": 6, "maxSpeed": 30, "fuse": 3 },
     "shotgun": { "_info": "damage = Schaden bei direktem Treffer (Explosionsformel), range = Reichweite des Strahls", "damage": 36, "range": 45 },
     "dynamite": { "_info": "ammo = Stangen pro Team und Spiel", "radius": 6, "damage": 65, "ammo": 1 },
-    "airstrike": { "_info": "radius/damage pro Bombe; ammo = Luftschläge pro Team und Spiel; bombs = Bomben pro Luftschlag", "radius": 2.6, "damage": 20, "ammo": 1, "bombs": 5 }
+    "airstrike": { "_info": "radius/damage pro Bombe; ammo = Luftschläge pro Team und Spiel; bombs = Bomben pro Luftschlag", "radius": 2.6, "damage": 15, "ammo": 1, "bombs": 5 }
   },
 
   "crates": {

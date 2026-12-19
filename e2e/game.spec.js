@@ -118,14 +118,14 @@ test('Spielende: Sieger wird angezeigt, N startet ein neues Spiel', async ({ pag
   // Statistik: je Team eine Zeile, der Schaden an den zwei KI-Würmern zählt für den Spieler
   const rows = page.locator('#over table.stats tbody tr');
   await expect(rows).toHaveCount(2);
-  await expect(rows.nth(0).locator('td').nth(1)).toHaveText('200');
+  await expect(rows.nth(0).locator('td').nth(1)).toHaveText('300');
   await expect(rows.nth(0).locator('td').nth(3)).toHaveText('2');
   await expect(page.locator('#over .best')).toContainText('Bester Wurm');
 
   await page.keyboard.press('KeyN');
   await page.waitForFunction(() => game.tm.phase === 'aim' && game.tm.turnNumber === 1);
   await expect(page.locator('#over')).toBeHidden();
-  expect(await totalHp(page)).toBe(400);
+  expect(await totalHp(page)).toBe(600);
   expectNoErrors(errors);
 });
 

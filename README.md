@@ -41,7 +41,7 @@ Schlägt ein Test fehl, liegen Screenshot und Ablaufprotokoll in `test-results/`
 | `Tab` | nächste Waffe |
 | `B` / Rechtsklick | Waffenmenü, dann `1`–`6` oder Klick |
 | Ninja-Seil | `Leertaste` einhaken/loslassen, `←` `→` schwingen, `↑` `↓` Seil einziehen/ausfahren |
-| Luftschlag | `←` `→` oder Mausklick = Ziel setzen, `Leertaste` = anfordern (1x pro Spiel) |
+| Luftschlag | `←` `→` oder Mausklick = Ziel setzen, `Leertaste` = anfordern (einmal pro Team, Nachschub aus Kisten möglich) |
 | `Enter` / `Backspace` | Sprung nach vorne / Salto rückwärts |
 | `M` | Ton an/aus |
 | `N` | neues Spiel auf neuer Insel |
@@ -174,3 +174,11 @@ Danach ist der Alltag: ändern → `git add -A` → `git commit -m "Was geänder
 | [docs/projekttagebuch.md](docs/projekttagebuch.md) | Alle Entwicklungsschritte und Phasen mit Entscheidungen, Messwerten und gefundenen Fehlern |
 | [docs/grafik-und-entscheidungen.md](docs/grafik-und-entscheidungen.md) | Grafikkonzepte für die Präsentation, Entscheidungen und bewusste Grenzen |
 | Begleit-PDF zur Softwareentwicklung | ausführliche Erklärung des ganzen Projekts (separat geliefert) |
+
+## 1.10 – Gefechtsdauer und KI
+
+Im Startmenü gelten beide Einstellungen für alle Teams. Für kurze Partien bieten sich 100 Lebenspunkte und Flut ab Zug 12 an. Standard sind 150 und Zug 20. Für längere Duelle stehen 200 und Zug 30 zur Wahl. Beide Werte sind unabhängig einstellbar. Ein Zug zählt jeweils für ein Team. Ab dem gewählten Zug steigt das Wasser nach jedem Zug. Wer ins Wasser fällt, scheidet weiterhin sofort aus.
+
+Die KI bewertet die erwartete Wirkung jeder Waffe. In den ersten beiden eigenen Zügen spart sie den Luftschlag bevorzugt auf. Ein klar besserer Treffer darf eine Waffenwiederholung rechtfertigen. Die letzte Angriffswaffe wird pro Team gespeichert und bei einer neuen Partie zurückgesetzt. Luftschläge verursachen für alle Teams bis zu 15 direkte Schadenspunkte pro Bombe.
+
+Zum Vergleich der Waffenwahl dient `npm run balance -- --games 24 --seed 1`. Die Simulation misst Züge, keine Spielminuten.

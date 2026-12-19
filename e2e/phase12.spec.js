@@ -53,7 +53,7 @@ test('Teleporter: Ziel antippen, Wurm springt dorthin; Insel-Thema Winter', asyn
   await page.keyboard.press('Space');
   await page.waitForFunction((x) => Math.abs(game.active.pos.x - x) < 0.5, target);
   await page.waitForFunction(() => game.tm.phase === 'retreat' || game.tm.phase === 'settle');
-  expect(await page.evaluate(() => game.active.hp)).toBe(100);
+  expect(await page.evaluate(() => game.active.hp)).toBe(150);
   expectNoErrors(errors);
 });
 

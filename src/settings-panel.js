@@ -52,7 +52,7 @@ export function createSettingsPanel(params, on) {
     .name('Würmer pro Team')
     .onFinishChange(() => on.startGame(false));
   gui.add(params, 'turnTime', 10, 90, 5).name('Rundenzeit (s)').onFinishChange(on.turnTime);
-  gui.add(params, 'suddenDeathTurn', 2, 40, 1).name('Sudden Death ab Runde').onFinishChange(on.suddenDeathTurn);
+  gui.add(params, 'suddenDeathTurn', 2, 40, 1).name('Flut ab Zug').onFinishChange(on.suddenDeathTurn);
   gui.add(params, 'hour', 0, 24, 0.1).name('Tageszeit (h)').onChange(on.environment);
   gui.add(params, 'clouds', 0, 1, 0.05).name('Bewölkung').onChange(on.clouds);
   const preset = { name: 'Manuell' };

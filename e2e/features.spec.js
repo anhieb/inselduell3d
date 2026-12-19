@@ -7,7 +7,7 @@ test('settings.json wird beim Start gelesen, ungueltige Werte werden gemeldet', 
   // windMax 999 ist absichtlich ungültig.
   const warnings = [];
   page.on('console', (m) => m.type() === 'warning' && m.text().includes('settings.json') && warnings.push(m.text()));
-  const errors = await openGame(page, { settings: { rules: { turnTime: 12, windMax: 999 }, worm: { maxHp: 150 } } });
+  const errors = await openGame(page, { settings: { rules: { turnTime: 12, windMax: 999 }, worm: { maxHp: 175 } } });
 
   // Hinweis im Startmenü, Details in der Konsole
   await expect(page.locator('#menu .notice')).toContainText('1 Wert(e) ignoriert');
@@ -15,7 +15,7 @@ test('settings.json wird beim Start gelesen, ungueltige Werte werden gemeldet', 
 
   await startFromMenu(page);
   const s = await page.evaluate(() => ({ turn: game.tm.rules.turnTime, hp: game.worms[0].hp }));
-  expect(s).toEqual({ turn: 12, hp: 150 });
+  expect(s).toEqual({ turn: 12, hp: 175 });
   expectNoErrors(errors);
 });
 
@@ -218,5 +218,21 @@ test('Inselduell3D übernimmt alte Einstellungen und bevorzugt neue Werte', asyn
   await page.reload();
   await expect(teams).toHaveText('4');
   expect(await page.evaluate(() => game.params.cameraStyle)).toBe('Klassisch');
+  expectNoErrors(errors);
+});
+
+test('Partielänge: Lebenspunkte und Flut gelten für beide Teams und bleiben gespeichert', async ({ page }) => {
+  const errors = await openGame(page);
+  const button = (key, value) => page.locator(`#menu [data-key="${key}"] [data-value="${value}"]`);
+  await expect(button('maxHp', 150)).toHaveAttribute('aria-pressed', 'true');
+  await expect(button('suddenDeathTurn', 20)).toHaveAttribute('aria-pressed', 'true');
+  await button('maxHp', 200).click();
+  await button('suddenDeathTurn', 30).click();
+  await startFromMenu(page);
+  expect(await page.evaluate(() => game.worms.map((w) => w.hp))).toEqual([200, 200, 200, 200]);
+  expect(await page.evaluate(() => game.tm.rules.suddenDeathTurn)).toBe(30);
+  await page.reload();
+  await expect(button('maxHp', 200)).toHaveAttribute('aria-pressed', 'true');
+  await expect(button('suddenDeathTurn', 30)).toHaveAttribute('aria-pressed', 'true');
   expectNoErrors(errors);
 });

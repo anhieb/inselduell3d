@@ -124,7 +124,7 @@ test('Ertrinken: Wurm im Wasser stirbt, Wurm mit 0 LP explodiert nach kurzer Pau
   assert.ok(w.takeEvents().some((e) => e.type === 'death' && e.cause === 'drown'));
 
   const b = new Worm({ name: 'B', team: TEAM, x: 10, terrain: t });
-  assert.equal(b.damage(150), 100, 'gemeldet wird nur der echte Verlust');
+  assert.equal(b.damage(250), b.maxHp, 'gemeldet wird nur der echte Verlust');
   assert.equal(b.hp, 0);
   assert.equal(b.damage(10), 0, 'bei 0 Lebenspunkten kein weiterer Schaden');
   assert.ok(b.alive, 'stirbt nicht sofort');

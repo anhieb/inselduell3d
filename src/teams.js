@@ -21,6 +21,8 @@ export const TEAM_STYLES = [
  * @property {string} symbol
  * @property {boolean} ai
  * @property {string[]} names Namen der Würmer
+ * @property {number} [turnsPlayed] Begonnene Züge dieses Teams
+ * @property {string} [lastAttack] Letzte tatsächlich abgefeuerte Angriffswaffe
  * @property {string} weapon zuletzt gewählte Waffe (wird zu Beginn jeder Runde wieder ausgewählt)
  * @property {Record<string, number>} ammo Restmunition je Waffe (Infinity = unbegrenzt)
  * @property {string} [difficulty] KI-Stärke (nur KI-Teams; sonst gilt die Vorgabe des Spielkerns)

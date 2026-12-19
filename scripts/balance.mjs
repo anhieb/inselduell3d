@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url';
 // ---------------------------------------------------------------------------
 // Balancing per Simulation: viele Partien KI gegen KI, dann Auswertung je Waffe und Team.
 //
@@ -75,7 +76,7 @@ export function report(results, { difficulty }) {
 
   const lines = [];
   lines.push(`Partien: ${n} (beendet: ${finished.length}), KI-Stärke: ${difficulty.join(' gegen ')}`);
-  lines.push(`Runden pro Partie im Schnitt: ${avg(turns, finished.length)}`);
+  lines.push(`Züge pro Partie im Schnitt: ${avg(turns, finished.length)}`);
   difficulty.forEach((d, i) => lines.push(`Siege Team ${'ABCD'[i]} (${d}): ${wins[i]} (${pct(wins[i], n)})`));
   lines.push(`Siege des Teams, das anfängt: ${starterWins} (${pct(starterWins, n)})`);
   lines.push(`Unentschieden/abgebrochen: ${draws}`);
@@ -101,7 +102,7 @@ export function report(results, { difficulty }) {
 }
 
 // Direkt aufgerufen (nicht importiert): Partien spielen und Bericht ausgeben
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const o = parseArgs(process.argv.slice(2));
   // Dieselben Werte wie im Spiel (public/settings.json), sonst würde ein anderes Spiel getestet
   const settings = applySettings(JSON.parse(readFileSync(new URL('../public/settings.json', import.meta.url), 'utf8')));

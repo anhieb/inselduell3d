@@ -276,7 +276,10 @@ export class Hud {
     }
 
     if (this.teamBars) {
-      const max = Math.max(1, ...this.teamBars.map((b) => worms.filter((w) => w.team === b.team).length * 100));
+      const max = Math.max(
+        1,
+        ...this.teamBars.map((b) => worms.filter((w) => w.team === b.team).reduce((sum, w) => sum + w.maxHp, 0)),
+      );
       for (const b of this.teamBars) {
         const total = worms.filter((w) => w.team === b.team && w.alive).reduce((a, w) => a + w.hp, 0);
         b.fill.style.width = `${(100 * total) / max}%`;

@@ -145,3 +145,15 @@ test('KI-Zug im Ablauf: denken, laufen, neu denken, zielen, schiessen bzw. Lufts
   assert.deepEqual(b.phases, ['think', 'target', 'done']);
   assert.equal(b.launcher.shot?.weapon.id, 'airstrike');
 });
+
+test('KI spart Luftschläge anfangs und variiert bei vergleichbaren Treffern', async () => {
+  const { weaponValue } = await import('../src/ai.js');
+  const team = { turnsPlayed: 2, lastAttack: 'bazooka' };
+  const value = (id, score) => weaponValue(WEAPONS[id], score, team);
+  assert.ok(value('airstrike', 55) < value('grenade', 30));
+  assert.ok(value('bazooka', 35) < value('grenade', 30));
+  assert.ok(value('bazooka', 55) > value('grenade', 30));
+  assert.ok(value('airstrike', 10) > value('grenade', -1));
+  team.turnsPlayed++;
+  assert.ok(value('airstrike', 55) > value('grenade', 30));
+});

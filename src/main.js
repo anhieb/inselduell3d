@@ -10,6 +10,7 @@ import { CAMERA_STYLES, aspectDistance } from './camera-framing.js';
 import { Effects } from './effects.js';
 import { WormView } from './worm-view.js';
 import { Hud } from './hud.js';
+import { WORM } from './worm.js';
 import { RULES } from './game.js';
 import { AimIndicator } from './aim.js';
 import { WEAPONS, ammoLeft } from './weapons.js';
@@ -116,6 +117,7 @@ const state = {
 const params = {
   hour: 15,
   wormsPerTeam: 2,
+  maxHp: WORM.maxHp,
   teams: 2,
   theme: 'Wiese',
   turnTime: RULES.turnTime,
@@ -225,6 +227,8 @@ Object.assign(
     theme: params.theme,
     difficulty: params.difficulty,
     wormsPerTeam: params.wormsPerTeam,
+    maxHp: params.maxHp,
+    suddenDeathTurn: params.suddenDeathTurn,
     aiLevels: params.aiLevels,
   }),
 );
@@ -235,6 +239,8 @@ const menu = new Menu({
     theme: params.theme,
     difficulty: params.difficulty,
     wormsPerTeam: params.wormsPerTeam,
+    maxHp: params.maxHp,
+    suddenDeathTurn: params.suddenDeathTurn,
     aiLevels: params.aiLevels,
   },
   notice: settingsReport.warnings.length
@@ -295,6 +301,7 @@ function startGame(newIsland) {
     seed,
     teams,
     wormsPerTeam: params.wormsPerTeam,
+    maxHp: params.maxHp,
     theme: params.theme,
     turnTime: params.turnTime,
     suddenDeathTurn: params.suddenDeathTurn,

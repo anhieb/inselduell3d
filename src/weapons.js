@@ -139,7 +139,7 @@ export const WEAPONS = {
     fireMessage: 'Luftschlag angefordert!',
     name: 'Luftschlag',
     radius: 2.6, // pro Bombe
-    damage: 20, // pro Bombe (vorher 24; Simulation: lieferte mit 1 Einsatz pro Team 43 % des gesamten Schadens)
+    damage: 15, // pro Bombe
     usesWind: true,
     aim: 'target',
     ammo: 1,

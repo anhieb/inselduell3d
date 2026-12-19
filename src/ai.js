@@ -50,6 +50,15 @@ export const AI_WEIGHTS = { self: 2.5, kill: 25 }; // self 1.5 -> 2.5 in Paket 3
 export const TARGET_NOISE = 25; // Luftschlag: Streuung des Zielpunkts = angleNoise * TARGET_NOISE (Einheiten)
 const LIMITED_PENALTY = 15; // begrenzte Waffen müssen um so viel besser sein, um gewählt zu werden
 
+/** Die KI spart den Luftschlag für später auf. Ein klar besserer Treffer darf sich wiederholen. */
+export function weaponValue(weapon, robust, team) {
+  const reserve = Number.isFinite(weapon.ammo) ? LIMITED_PENALTY : 0;
+  const repeat = team?.lastAttack === weapon.id ? 9 : 0;
+  const early = weapon.id === 'airstrike' && (team?.turnsPlayed ?? 3) <= 2 ? 35 : 0;
+  // Eine positive Alternative bleibt besser als ein Fehlschuss.
+  return robust > 0 ? Math.max(robust * 0.15, robust - reserve - repeat - early) : robust;
+}
+
 /** Robustheits-Prüfung ohne Angabe: kleine Abweichungen (entspricht etwa der KI-Stufe "schwer"). */
 export const SPREAD_DEFAULT = { angle: 0.02, power: 0.02, target: 1.2 };
 
@@ -421,7 +430,7 @@ export function* planShotSteps({
     }
     c.robust = sum / n;
     // Begrenzte Waffen (Luftschlag) aufheben, solange eine andere Waffe fast genauso gut ist
-    const value = c.robust - (Number.isFinite(w.ammo) ? LIMITED_PENALTY : 0);
+    const value = weaponValue(w, c.robust, shooter.team);
     if (!chosen || value > chosenValue + 1e-6) {
       chosen = c;
       chosenValue = value;

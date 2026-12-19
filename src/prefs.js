@@ -18,11 +18,13 @@ export const MENU_OPTIONS = {
   teams: Array.from({ length: MAX_TEAMS - 1 }, (_, i) => i + 2),
   theme: THEME_NAMES,
   difficulty: ['leicht', 'mittel', 'schwer'],
+  maxHp: [100, 150, 200],
+  suddenDeathTurn: [12, 20, 30],
   wormsPerTeam: [1, 2, 3, 4],
 };
 
 /**
- * @typedef {{mode: string, teams: number, theme: string, difficulty: string, wormsPerTeam: number, aiLevels?: string[]}} MenuSettings
+ * @typedef {{mode: string, teams: number, theme: string, difficulty: string, wormsPerTeam: number, maxHp?: number, suddenDeathTurn?: number, aiLevels?: string[]}} MenuSettings
  */
 
 /**

@@ -124,3 +124,17 @@ test('Spielkern: sobald eine Runde beginnt, ist auch der richtige Wurm aktiv (ke
   }
   assert.equal(checked, 3);
 });
+
+test('Partielänge gilt pro Partie, Neustart löscht die Waffenhistorie', () => {
+  const world = newWorld(4242, { maxHp: 200, suddenDeathTurn: 30 });
+  assert.ok(world.worms.every((w) => w.hp === 200 && w.maxHp === 200));
+  assert.equal(world.tm.rules.suddenDeathTurn, 30);
+  const teams = world.teams;
+  assert.equal(world.active.team.turnsPlayed, 1);
+  world.active.team.lastAttack = 'bazooka';
+  world.start({ teams, seed: 4242, wormsPerTeam: 2, maxHp: 100, suddenDeathTurn: 12 });
+  assert.ok(world.worms.every((w) => w.hp === 100 && w.maxHp === 100));
+  assert.equal(world.tm.rules.suddenDeathTurn, 12);
+  assert.ok(teams.every((t) => !t.lastAttack));
+  assert.equal(world.active.team.turnsPlayed, 1);
+});

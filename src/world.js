@@ -35,6 +35,7 @@ const WATER_RISE_SPEED = 0.8; // Einheiten pro Sekunde im Sudden Death
  * @typedef {object} StartOptions
  * @property {number} seed Startwert: Insel, Startplätze, Wind, Kisten, Minen, Fässer, KI-Streuung
  * @property {import('./teams.js').Team[]} teams Teams (werden mit Munition ausgestattet)
+ * @property {number} [maxHp]
  * @property {number} wormsPerTeam
  * @property {string} [theme] Gelände-Thema (themes.js)
  * @property {number} [turnTime]
@@ -74,7 +75,10 @@ export class World {
       onFire: (shot) => {
         this.tm.fired();
         // Nur Waffen mit Schaden zählen als Schuss (der Teleporter würde sonst die Trefferquote senken)
-        if (this.active && shot.weapon.damage) this.stats.fired(this.active, shot.weapon.id);
+        if (this.active && shot.weapon.damage) {
+          this.active.team.lastAttack = shot.weapon.id;
+          this.stats.fired(this.active, shot.weapon.id);
+        }
         if (shot.weapon.aim === 'drop') this.tm.shotDone(); // Dynamit liegt: Rückzugszeit beginnt sofort
         this.emit({ type: 'fire', shot });
       },
@@ -124,6 +128,8 @@ export class World {
     this.teams = o.teams;
     for (const t of this.teams) {
       t.weapon = 'bazooka';
+      t.turnsPlayed = 0;
+      delete t.lastAttack;
       t.ammo = initialAmmo(); // z. B. Luftschlag nur 1x pro Spiel
     }
     this.ai.rand = mulberry32(seed * 7 + 1);
@@ -132,7 +138,7 @@ export class World {
     this.cratesEnabled = o.crates ?? true;
 
     this.active = null;
-    this.worms = this._spawn(seed, o.wormsPerTeam);
+    this.worms = this._spawn(seed, o.wormsPerTeam, o.maxHp);
     this.stats.reset(this.teams, this.worms);
     this.mines.place(T, this.worms, mulberry32(seed * 19 + 7), o.mines ?? MINES.count);
     this.barrels.place(T, this.worms, mulberry32(seed * 23 + 11), o.barrels ?? BARRELS.count, this.mines.list);
@@ -146,7 +152,7 @@ export class World {
     this._handleTurnEvents(); // erster Wurm ist sofort aktiv
   }
 
-  _spawn(seed, wormsPerTeam) {
+  _spawn(seed, wormsPerTeam, maxHp) {
     const rand = mulberry32(seed * 31 + wormsPerTeam);
     const xs = findSpawnPoints(this.terrain, wormsPerTeam * this.teams.length, rand);
     // Plätze mischen, damit die Teams durcheinander stehen
@@ -157,7 +163,7 @@ export class World {
     return xs.map((x, i) => {
       const team = this.teams[i % this.teams.length];
       const n = Math.floor(i / this.teams.length);
-      const w = new Worm({ name: team.names[n] ?? `${team.name} ${n + 1}`, team, x, terrain: this.terrain });
+      const w = new Worm({ maxHp, name: team.names[n] ?? `${team.name} ${n + 1}`, team, x, terrain: this.terrain });
       w.facing = x < 0 ? 1 : -1; // zur Inselmitte schauen
       return w;
     });
@@ -330,6 +336,7 @@ export class World {
         if (this.active) this.active.moveDir = 0;
         this.active = e.worm;
         this.stats.turn();
+        e.worm.team.turnsPlayed = (e.worm.team.turnsPlayed ?? 0) + 1;
         if (e.worm.team.ai) {
           const ctx = {
             worms: this.worms,
