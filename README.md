@@ -47,6 +47,7 @@ Schlägt ein Test fehl, liegen Screenshot und Ablaufprotokoll in `test-results/`
 | `N` | neues Spiel auf neuer Insel |
 | `Q` / `E` oder Maus an den Bildschirmrand | Kamera nach links / rechts schieben (Randscrollen abschaltbar unter Einstellungen → Barrierefreiheit) |
 | `F` | Kamera zurück zum aktiven Wurm |
+| Einstellungen → Kamera | Dynamisch (Vorausblick, adaptiver Zoom), Klassisch (feste Abstände), Ruhig (keine automatische Schusskamera und kein Wackeln) |
 | Mausrad | zoomen, und zwar dorthin, wo der Mauszeiger steht |
 | Maus ziehen | links: Kamera drehen · Mausrad oder rechte Taste gedrückt: verschieben |
 | `1` `2` `3` | Seitenansicht und Schrägansicht am aktiven Wurm / Übersicht über die ganze Insel |
@@ -70,6 +71,7 @@ in Zielrichtung.
 | `src/water.js` | Wasser-Shader (Wellen, Fresnel, Sonnenglanz, Nebel, Spiegelung) + Meeresboden |
 | `src/environment.js` | Himmel-Shader mit prozeduralen Wolken, Sonne/Mond, Schatten, Nebel, Tageszeit |
 | `src/camera.js` | Kamera-Modi: frei, Perspektivwechsel, Verfolgung, Einschlags-Zoom, Wackeln |
+| `src/camera-framing.js` | Bildausschnitt, Vorausblick, aspektabhängiger Abstand und Dämpfung |
 | `src/effects.js` | Explosion: Feuer, Lichtblitz, Trümmer (InstancedMesh), Rauch |
 | `src/projectile.js` | Bazooka-Rakete mit eigener Ballistik (Schwerkraft + Wind), Treffer auf Würmer |
 | `src/grenade.js` | Granate: Abprallen an der Geländenormale, Rollen, Zünder, kein Wind |

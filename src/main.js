@@ -6,6 +6,7 @@ import { Terrain } from './terrain.js';
 import { Water } from './water.js';
 import { Environment } from './environment.js';
 import { CameraRig } from './camera.js';
+import { CAMERA_STYLES, aspectDistance } from './camera-framing.js';
 import { Effects } from './effects.js';
 import { WormView } from './worm-view.js';
 import { Hud } from './hud.js';
@@ -71,6 +72,8 @@ const windFx = new WindParticles();
 scene.add(windFx.mesh);
 
 const rig = new CameraRig(camera, renderer.domElement);
+rig.floor = (x, z) =>
+  Math.max(terrain.waterLevel, terrain.inBounds(x, z) ? terrain.heightAt(x, z) : terrain.waterLevel) + 2;
 rig.panLimit = terrain.width / 2; // Kamera nicht weiter als bis zum Inselrand schieben
 const hud = new Hud(camera);
 const aimIndicator = new AimIndicator(scene);
@@ -136,6 +139,7 @@ const params = {
   coast: new URLSearchParams(location.search).get('coast') !== '0',
   panorama: new URLSearchParams(location.search).get('panorama') !== '0',
   shake: rig.shakeEnabled,
+  cameraStyle: rig.style,
   edgePan: true, // Kamera verschiebt sich, wenn die Maus am Bildschirmrand steht
   debugClick: false,
   mode: 'Gegen KI',
@@ -144,9 +148,18 @@ const params = {
   aiLevels: undefined,
   newGame: () => startGame(true),
   restart: () => startGame(false),
-  camSide: () => rig.presetAround('side', focusPoint()),
-  camAngled: () => rig.presetAround('angled', focusPoint()),
-  camTop: () => rig.preset('top'),
+  camSide: () => {
+    rig.track(focusPoint, false);
+    rig.presetAround('side', focusPoint());
+  },
+  camAngled: () => {
+    rig.track(focusPoint, false);
+    rig.presetAround('angled', focusPoint());
+  },
+  camTop: () => {
+    rig.track(null, false);
+    rig.preset('top');
+  },
 };
 
 // Barrierefreiheit: im Browser merken (wenn der Speicher gesperrt ist, gelten einfach die Standardwerte)
@@ -154,6 +167,7 @@ const A11Y_KEY = 'worms3d-a11y';
 try {
   const saved = JSON.parse(localStorage.getItem(A11Y_KEY) ?? '{}');
   if (typeof saved.bigUi === 'boolean') params.bigUi = saved.bigUi;
+  if (CAMERA_STYLES.includes(saved.cameraStyle)) params.cameraStyle = saved.cameraStyle;
   if (typeof saved.shake === 'boolean') params.shake = saved.shake;
   if (typeof saved.edgePan === 'boolean') params.edgePan = saved.edgePan;
 } catch {
@@ -162,10 +176,16 @@ try {
 function applyAccessibility() {
   document.body.classList.toggle('big-ui', params.bigUi);
   rig.shakeEnabled = params.shake;
+  rig.setStyle(params.cameraStyle);
   try {
     localStorage.setItem(
       A11Y_KEY,
-      JSON.stringify({ bigUi: params.bigUi, shake: params.shake, edgePan: params.edgePan }),
+      JSON.stringify({
+        bigUi: params.bigUi,
+        shake: params.shake,
+        edgePan: params.edgePan,
+        cameraStyle: params.cameraStyle,
+      }),
     );
   } catch {
     /* nicht speicherbar: gilt nur für diese Sitzung */
@@ -261,7 +281,7 @@ function showMainMenu() {
   rig.track(null);
   // Insel schräg von oben, etwas näher als die Übersicht; dreht sich langsam um die Mitte
   rig.place(new THREE.Vector3(0, 2, 0), new THREE.Vector3(-38, 30, 52));
-  rig.controls.autoRotate = true;
+  rig.controls.autoRotate = !stillHorizon.matches && params.cameraStyle !== 'Ruhig';
   rig.controls.autoRotateSpeed = 0.6;
   menu.showStart();
 }
@@ -306,7 +326,11 @@ function startGame(newIsland) {
   barrelViews.clear();
   hud.setWorms(world.worms, world.teams);
   hud.gameOver(undefined);
-  rig.place(focusPoint() ?? new THREE.Vector3(0, 8, 0), CAMERA_OFFSET);
+  const offset =
+    params.cameraStyle === 'Dynamisch'
+      ? new THREE.Vector3(-3.5, 9.5, 27).multiplyScalar(aspectDistance(camera.aspect))
+      : CAMERA_OFFSET;
+  rig.place(focusPoint() ?? new THREE.Vector3(0, 8, 0), offset);
 }
 
 /** Waffenname mit Restmunition, z.B. "Luftschlag (1x)". */
@@ -350,7 +374,7 @@ function handleWorldEvents() {
         const shooter = world.active && state.views.get(world.active);
         if (shooter && ['bazooka', 'homing', 'shotgun'].includes(w.id)) shooter.kick = 1;
         scene.add(e.shot.mesh);
-        rig.follow(e.shot.focus ?? e.shot.mesh); // Luftschlag: Blickpunkt wandert vom Flugzeug zu den Bomben
+        rig.follow(e.shot.focus ?? e.shot.mesh, w.id); // Luftschlag: Blickpunkt wandert vom Flugzeug zu den Bomben
         sound[w.fireSound ?? 'launch']?.();
         if (w.fireMessage) hud.message(w.fireMessage, 1.3);
         break;
@@ -359,8 +383,13 @@ function handleWorldEvents() {
         scene.remove(e.shot.mesh);
         hud.setFuse(null);
         const t = e.result.type;
-        if (t === 'done' || t === 'terrain' || t === 'worm' || t === 'explode') rig.impact(e.result.point);
-        else rig.release();
+        // Eine manuell gewählte Perspektive während des Flugs respektieren.
+        if (rig.mode === 'follow') {
+          if (['done', 'terrain', 'worm', 'explode', 'water'].includes(t)) {
+            rig.impact(e.result.point, e.shot.weapon.radius || 2.5);
+            if (t === 'water') rig.holdTimer = 0.9;
+          } else rig.release();
+        }
         break;
       }
       case 'shotRemoved':
@@ -369,7 +398,7 @@ function handleWorldEvents() {
       case 'explosion':
         fx.explosion(e.point, e.radius, e.source);
         sound.explosion(e.radius / 4.5);
-        rig.addShake(Math.min(1, e.radius / 6));
+        rig.shakeAt(e.point, e.radius);
         break;
       case 'splash':
         water.coast.splash(e.point, e.size);

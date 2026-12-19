@@ -1,3 +1,4 @@
+import { CAMERA_STYLES } from './camera-framing.js';
 import { applyProfile, PROFILES } from './quality.js';
 import GUI from 'lil-gui';
 import { DIFFICULTY } from './ai.js';
@@ -83,6 +84,13 @@ export function createSettingsPanel(params, on) {
   gui.add(params, 'slowmo').name('Zeitlupe bei K.o.');
   gui.add(params, 'volume', 0, 1, 0.05).name('Lautstärke (M = stumm)').onChange(on.volume);
 
+  const fCamera = gui.addFolder('Kamera');
+  fCamera.add(params, 'cameraStyle', CAMERA_STYLES).name('Kamerastil').onChange(on.accessibility);
+  fCamera.add(params, 'camSide').name('Seite (1)');
+  fCamera.add(params, 'camAngled').name('Schräg (2)');
+  fCamera.add(params, 'camTop').name('Übersicht (3)');
+  fCamera.close();
+
   const fA11y = gui.addFolder('Barrierefreiheit');
   fA11y.add(params, 'bigUi').name('Große Schrift').onChange(on.accessibility);
   fA11y.add(params, 'shake').name('Bildschirmwackeln').onChange(on.accessibility);
@@ -93,9 +101,6 @@ export function createSettingsPanel(params, on) {
   fDebug.add(params, 'wireframe').name('Drahtgitter').onChange(on.wireframe);
   fDebug.add(params, 'debugClick').name('Klick = Explosion');
   fDebug.add(params, 'perf').name('Leistung anzeigen');
-  fDebug.add(params, 'camSide').name('Kamera: Seite (1)');
-  fDebug.add(params, 'camAngled').name('Kamera: Schräg (2)');
-  fDebug.add(params, 'camTop').name('Kamera: Übersicht (3)');
   fDebug.close();
   gui.close(); // eingeklappt: Spielen geht über das Startmenü
 
