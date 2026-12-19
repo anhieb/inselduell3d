@@ -30,7 +30,7 @@ export const WORM = {
   backflip: { vx: -1.8, vy: 12.5 },
   safeFall: 4.5, // so tief darf ein Wurm ohne Schaden fallen
   fallDamagePerUnit: 3,
-  maxHp: 100,
+  maxHp: 150,
 };
 
 export class Worm {
@@ -38,13 +38,15 @@ export class Worm {
    * @param {object} o
    * @param {string} o.name
    * @param {import('./teams.js').Team} o.team
+   * @param {number} [o.maxHp] Lebenspunkte dieser Partie
    * @param {number} o.x Startposition auf der Spiellinie
    * @param {import('./terrain.js').Terrain} o.terrain
    */
-  constructor({ name, team, x, terrain }) {
+  constructor({ name, team, x, terrain, maxHp = WORM.maxHp }) {
     this.name = name;
     this.team = team;
-    this.hp = WORM.maxHp;
+    this.maxHp = maxHp;
+    this.hp = maxHp;
     this.alive = true;
     this.cause = null; // 'drown' | 'hp'
     this.pos = new THREE.Vector3(x, terrain.heightAt(x, 0), 0);

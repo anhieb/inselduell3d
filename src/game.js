@@ -18,7 +18,7 @@ export const RULES = {
   retreatTime: 3, // Sekunden nach dem Schuss
   settleMin: 0.8, // Mindest-Pause zwischen zwei Runden
   windMax: 5, // maximale Windbeschleunigung (Einheiten/s^2)
-  suddenDeathTurn: 12, // ab dieser Runde steigt nach jeder Runde das Wasser
+  suddenDeathTurn: 20, // ab dieser Runde steigt nach jeder Runde das Wasser
   waterRise: 1.2, // um so viele Einheiten
 };
 

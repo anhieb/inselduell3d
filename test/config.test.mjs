@@ -11,12 +11,12 @@ import { readFileSync } from 'node:fs';
 test.afterEach(() => resetSettings());
 
 test('Gültige Werte werden übernommen, abgeleitete Werte nachgezogen', () => {
-  const r = applySettings({ physics: { gravity: 9.81 }, worm: { maxHp: 150 }, weapons: { grenade: { fuse: 5 } } });
+  const r = applySettings({ physics: { gravity: 9.81 }, worm: { maxHp: 175 }, weapons: { grenade: { fuse: 5 } } });
   assert.deepEqual(r.warnings, []);
   assert.deepEqual(r.applied.sort(), ['physics.gravity', 'weapons.grenade.fuse', 'worm.maxHp']);
   assert.equal(PHYSICS.gravity, 9.81);
   assert.equal(WORM.gravity, 9.81, 'Wurm-Schwerkraft nicht synchron');
-  assert.equal(WORM.maxHp, 150);
+  assert.equal(WORM.maxHp, 175);
   assert.equal(GRENADE.fuse, 5);
   assert.equal(WEAPONS.grenade.fuse, 5);
 });
@@ -31,7 +31,7 @@ test('Falscher Typ, Bereich überschritten, unbekannter Schlüssel: ignoriert mi
   assert.match(r.warnings.join('\n'), /maxHp.*außerhalb/);
   assert.match(r.warnings.join('\n'), /flughoehe.*keine bekannte/);
   assert.equal(WORM.walkSpeed, 3.2, 'ungültiger Wert wurde übernommen');
-  assert.equal(WORM.maxHp, 100);
+  assert.equal(WORM.maxHp, 150);
   assert.equal(RULES.turnTime, 30, 'gültiger Wert daneben wurde nicht übernommen');
 });
 
@@ -44,7 +44,7 @@ test('Kommentare mit "_" werden ignoriert, Unsinn statt Objekt startet mit Stand
     assert.equal(r.applied.length, 0);
     assert.equal(r.warnings.length, 1);
   }
-  assert.equal(WORM.maxHp, 100);
+  assert.equal(WORM.maxHp, 150);
 });
 
 test('minSpeed größer als maxSpeed wird erkannt und zurückgesetzt', () => {

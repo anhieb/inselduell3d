@@ -127,7 +127,7 @@ export class CrateField {
     crate.alive = false;
     if (crate.type === 'health') {
       const before = worm.hp;
-      worm.hp = Math.min(WORM.maxHp, worm.hp + CRATES.health);
+      worm.hp = Math.min(worm.maxHp ?? WORM.maxHp, worm.hp + CRATES.health);
       this.events.push({ type: 'collect', crate, worm, amount: worm.hp - before });
     } else {
       const ammo = worm.team.ammo;
@@ -176,6 +176,6 @@ export function findDropX(terrain, worms, crates, rand, { range = 60, minDist = 
  * Lebenspunkte nur, soweit sie fehlen. Munition ist ein fester Wert.
  */
 export function crateValue(crate, worm) {
-  if (crate.type === 'health') return Math.min(CRATES.health, WORM.maxHp - worm.hp) * 0.6;
+  if (crate.type === 'health') return Math.min(CRATES.health, (worm.maxHp ?? WORM.maxHp) - worm.hp) * 0.6;
   return 12;
 }

@@ -40,7 +40,7 @@ const STYLE = `
   #menu kbd { background: rgba(255,255,255,0.16); border-radius: 4px; padding: 1px 6px; font-family: inherit; font-size: 12px; }
   #menu .hint { margin-top: 14px; font-size: 12px; color: #a9b6c6; text-align: center; }
   /* Wenig Höhe (Handy quer): kompakter, damit "Spiel starten" ohne Scrollen sichtbar bleibt */
-  @media (max-height: 520px) {
+  @media (max-height: 740px) and (min-width: 560px), (max-height: 520px) {
     #menu .card { padding: 14px 18px; width: min(560px, calc(100vw - 24px)); }
     #menu h1 { font-size: 26px; }
     #menu .sub, #menu .hint { display: none; }
@@ -183,6 +183,8 @@ export class Menu {
         <div class="row"><div class="label">Insel</div><div class="seg" data-key="theme"></div></div>
         <div class="row"><div class="label">KI-Stärke</div><div class="seg" data-key="difficulty"></div></div>
         <div class="ai-levels"></div>
+        <div class="row"><div class="label">Lebenspunkte pro Wurm</div><div class="seg" data-key="maxHp"></div></div>
+        <div class="row"><div class="label">Flut ab Zug</div><div class="seg" data-key="suddenDeathTurn"></div></div>
         <div class="row"><div class="label">Würmer pro Team</div><div class="seg" data-key="wormsPerTeam"></div></div>
         <div class="actions"><button class="primary" data-act="start">Spiel starten</button></div>
         <div class="hint">Tab und Leertaste: auswählen · Enter: starten · Esc im Spiel: Pause und Steuerung</div>
@@ -193,7 +195,12 @@ export class Menu {
       n.textContent = this.o.notice;
       n.hidden = false;
     }
-    const options = MENU_OPTIONS;
+    // Individuelle Startwerte aus settings.json bleiben ebenfalls auswählbar.
+    const options = { ...MENU_OPTIONS };
+    for (const key of ['maxHp', 'suddenDeathTurn']) {
+      const initial = this.o.settings[key];
+      if (initial !== undefined && !options[key].includes(initial)) options[key] = [...options[key], initial];
+    }
     // Mehrere KI-Teams: zusätzlich eine Zeile je Team (die Zeile "KI-Stärke" stellt alle gleichzeitig ein)
     const aiTeams = buildTeams(s.mode, s.teams).filter((t) => t.ai);
     const levels = aiTeams.map((_, k) => s.aiLevels?.[k] ?? s.difficulty);

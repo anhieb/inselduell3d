@@ -40,7 +40,7 @@ test('Lebenspunkte-Kiste heilt höchstens bis zum Maximum, Munitionskiste gibt e
   const t = terrainFrom(() => 5);
   const team = { name: 'A', ammo: { bazooka: Infinity, grenade: Infinity, airstrike: 0 } };
   const w = new Worm({ name: 'a', team, x: 0, terrain: t });
-  w.hp = 90;
+  w.hp = w.maxHp - 10;
   const field = new CrateField(() => 0.5);
   field.list.push(Object.assign(new Crate('health', 0.5, 5), { onGround: true, parachute: false }));
   run(field, t, [w], 0.1);

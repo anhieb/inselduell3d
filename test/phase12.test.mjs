@@ -56,7 +56,7 @@ test('Teleporter: kein Fallschaden, auch von hoch oben nach unten', () => {
   assert.equal(s.shooter.pos.y, 25);
   s.shooter.teleport(15, s.terrain);
   for (let i = 0; i < 60; i++) s.shooter.update(1 / 60, s.terrain);
-  assert.equal(s.shooter.hp, 100);
+  assert.equal(s.shooter.hp, s.shooter.maxHp);
   assert.equal(s.shooter.pos.y, 2);
 });
 
