@@ -23,7 +23,7 @@ import { GameStats } from './stats.js';
 // Eingaben ergeben damit dieselbe Partie, egal wie viele Bilder pro Sekunde der Rechner schafft.
 //
 // Für Darstellung und Klang sammelt der Kern Ereignisse (takeEvents), z. B.
-//   {type: 'explosion', point, radius}   {type: 'wormDamage', worm, amount, kind}
+//   {type: 'explosion', point, radius, source}   {type: 'wormDamage', worm, amount, kind}
 // main.js macht daraus Effekte, Klänge und Anzeigen. Der Kern weiß nichts von ihnen.
 // ---------------------------------------------------------------------------
 
@@ -80,12 +80,12 @@ export class World {
       },
       onBlast: (shot, e) => {
         // Eine Bombe des Luftschlags ist eingeschlagen (oder ins Wasser gefallen)
-        if (e.type === 'blast') this.detonate(e.point, shot.weapon.radius, shot.weapon.damage);
+        if (e.type === 'blast') this.detonate(e.point, shot.weapon.radius, shot.weapon.damage, shot.weapon.id);
         else this.emit({ type: 'splash', point: e.point, size: 1.5 });
       },
       onEnd: (shot, result) => {
         if (result.type === 'terrain' || result.type === 'worm' || result.type === 'explode')
-          this.detonate(result.point, shot.weapon.radius, shot.weapon.damage);
+          this.detonate(result.point, shot.weapon.radius, shot.weapon.damage, shot.weapon.id);
         else if (result.type === 'water') this.emit({ type: 'splash', point: result.point, size: 2.5 });
         this.emit({ type: 'shotEnd', shot, result });
         // Nur Waffen mit mehreren Schüssen pro Runde (Schrotflinte) dürfen zurück in die Zielphase
@@ -185,9 +185,9 @@ export class World {
    * @param {number} radius
    * @param {number} damage
    */
-  detonate(point, radius, damage) {
+  detonate(point, radius, damage, source = 'default') {
     this.terrain.explode(point.x, point.y, point.z, radius);
-    this.emit({ type: 'explosion', point: point.clone(), radius });
+    this.emit({ type: 'explosion', point: point.clone(), radius, source });
     for (const w of this.worms) w.applyBlast(point, radius, damage);
     this.crates.applyBlast(point, radius);
     this.mines.applyBlast(point, radius);
@@ -249,11 +249,11 @@ export class World {
     this.mines.update(dt, T, this.worms);
     for (const e of this.mines.takeEvents()) {
       if (e.type === 'armed') this.emit({ type: 'mineArmed' });
-      else if (e.type === 'explode') this.detonate(e.point, MINES.radius, MINES.damage);
+      else if (e.type === 'explode') this.detonate(e.point, MINES.radius, MINES.damage, 'mine');
     }
     this.barrels.update(dt, T);
     for (const e of this.barrels.takeEvents()) {
-      if (e.type === 'explode') this.detonate(e.point, BARRELS.radius, BARRELS.damage);
+      if (e.type === 'explode') this.detonate(e.point, BARRELS.radius, BARRELS.damage, 'barrel');
     }
 
     // Sudden Death: Wasser steigt langsam auf den Zielstand

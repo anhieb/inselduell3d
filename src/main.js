@@ -281,6 +281,7 @@ function startGame(newIsland) {
   });
   handleWorldEvents(); // z. B. altes Geschoss aus der Szene nehmen
   water.coast.reset();
+  fx.reset();
   water.setTheme(themeFor(params.theme));
   syncWater();
   hud.setFuse(null);
@@ -366,7 +367,7 @@ function handleWorldEvents() {
         scene.remove(e.shot.mesh);
         break;
       case 'explosion':
-        fx.explosion(e.point, e.radius);
+        fx.explosion(e.point, e.radius, e.source);
         sound.explosion(e.radius / 4.5);
         rig.addShake(Math.min(1, e.radius / 6));
         break;
@@ -500,6 +501,7 @@ let fpsTime = 0;
  * @param {number} dt Spielzeit dieses Bildes (Zeitlupe schon eingerechnet)
  */
 function simulate(dt) {
+  fx.density = params.renderScale < 1 ? 0.4 : params.bloom ? 1 : 0.7;
   controls.update(dt, input); // Eingabe des Menschen: gilt für alle Schritte dieses Bildes
   // Die nächste Runde wartet, solange Kamera oder Explosion noch etwas zeigen
   world.holdTurn = rig.mode === 'follow' || rig.mode === 'impact' || fx.isBusy();
@@ -512,7 +514,7 @@ function updateViews(dt) {
   const tm = world.tm;
   const shot = launcher.shot;
   if (shot) {
-    if (shot.weapon.usesWind) for (const p of shot.trailPoints ?? [shot.pos]) fx.trail(p, dt);
+    if (shot.weapon.usesWind) fx.trail(shot.trailPoints ?? [shot.pos], dt, shot.weapon.id);
     if (shot.timeLeft !== undefined) hud.setFuse(shot.pos, shot.timeLeft);
   }
   for (const [w, view] of state.views) {
