@@ -28,7 +28,7 @@ import { THEME_NAMES } from './themes.js';
  * @param {(v: boolean) => void} on.shadows Schatten an/aus
  */
 export function createSettingsPanel(params, on) {
-  const gui = new GUI({ title: 'Worms 3D – Einstellungen' });
+  const gui = new GUI({ title: 'Inselduell3D – Einstellungen' });
   gui.add(params, 'newGame').name('Neues Spiel, neue Insel (N)');
   gui
     .add(params, 'mode', MODES)

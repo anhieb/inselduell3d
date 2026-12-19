@@ -4,13 +4,13 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 // Kameraperspektiven nah am aktiven Wurm: Abstand Kamera - Blickpunkt
 const NEAR_PRESETS = {
-  side: new THREE.Vector3(0, 5, 30), // klassische Worms-Seitenansicht
+  side: new THREE.Vector3(0, 5, 30), // klassische Seitenansicht
   angled: new THREE.Vector3(-16, 13, 28), // schräg von oben, zeigt die Tiefe
 };
 
 // Feste Kameraperspektiven (Position, Blickpunkt), z.B. Übersicht über die ganze Insel
 const PRESETS = {
-  side: { pos: [0, 20, 92], look: [0, 7, 0] }, // klassische Worms-Seitenansicht
+  side: { pos: [0, 20, 92], look: [0, 7, 0] }, // klassische Seitenansicht
   angled: { pos: [-70, 50, 92], look: [0, 4, 0] }, // schräg von oben, zeigt die Tiefe
   top: { pos: [0, 118, 34], look: [0, 0, 0] }, // Draufsicht
 };

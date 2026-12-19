@@ -34,7 +34,7 @@ test('Grafikprofile lassen die laufende Partie bestehen', async ({ page }) => {
   await startFromMenu(page);
   await freezeTurnTimer(page);
   const seed = await page.evaluate(() => game.terrain.seed);
-  await page.getByRole('button', { name: /Worms 3D – Einstellungen/ }).click();
+  await page.getByRole('button', { name: /Inselduell3D – Einstellungen/ }).click();
   const profile = page.getByRole('combobox', { name: 'Grafikprofil' });
   await profile.selectOption({ label: 'Sparsam' });
   await page.waitForFunction(() => !game.water.coast.uniforms.uCoast.value && !game.renderer.shadowMap.enabled);

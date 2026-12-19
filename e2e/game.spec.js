@@ -12,7 +12,8 @@ test('Startmenü erscheint, Auswahl wird übernommen, Spiel startet', async ({ p
   const errors = await openGame(page);
 
   await expect(page.locator('#menu')).toBeVisible();
-  await expect(page.locator('#menu h1')).toHaveText('Worms 3D');
+  await expect(page).toHaveTitle('Inselduell3D');
+  await expect(page.locator('#menu h1')).toHaveText('Inselduell3D');
   // Im Menü steht das Spiel still
   const t0 = await page.evaluate(() => game.tm.timeLeft);
   await page.waitForTimeout(1000);

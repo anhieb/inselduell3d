@@ -23,7 +23,7 @@ test('pin-images: Dockerfile und Trivy bekommen einen Digest, das eigene Image n
     r.changes.map((c) => c.image),
     ['aquasec/trivy:0.69.3'],
   );
-  assert.match(r.text, /worms3d:ci\n/); // selbst gebautes Image bleibt ohne Digest
+  assert.match(r.text, /inselduell3d:ci\n/); // selbst gebautes Image bleibt ohne Digest
 });
 
 test('pin-images: zweiter Lauf ändert nichts, ein neuer Digest ersetzt den alten', async () => {

@@ -163,9 +163,9 @@ const params = {
 };
 
 // Barrierefreiheit: im Browser merken (wenn der Speicher gesperrt ist, gelten einfach die Standardwerte)
-const A11Y_KEY = 'worms3d-a11y';
+const A11Y_KEY = 'inselduell3d-a11y';
 try {
-  const saved = JSON.parse(localStorage.getItem(A11Y_KEY) ?? '{}');
+  const saved = JSON.parse(localStorage.getItem(A11Y_KEY) ?? localStorage.getItem('worms3d-a11y') ?? '{}');
   if (typeof saved.bigUi === 'boolean') params.bigUi = saved.bigUi;
   if (CAMERA_STYLES.includes(saved.cameraStyle)) params.cameraStyle = saved.cameraStyle;
   if (typeof saved.shake === 'boolean') params.shake = saved.shake;

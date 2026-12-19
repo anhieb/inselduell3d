@@ -1,5 +1,5 @@
 {
-  "_info": "Spielwerte für Worms 3D. Nach dem Ändern die Seite neu laden. Ungültige Werte werden ignoriert und in der Browser-Konsole (F12) gemeldet. Erlaubte Bereiche: siehe README.",
+  "_info": "Spielwerte für Inselduell3D. Nach dem Ändern die Seite neu laden. Ungültige Werte werden ignoriert und in der Browser-Konsole (F12) gemeldet. Erlaubte Bereiche: siehe README.",
 
   "physics": {
     "_info": "Schwerkraft für Geschosse, Würmer und Trümmer (Einheiten pro Sekunde²)",

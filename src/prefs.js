@@ -10,7 +10,7 @@
 import { MODES, MAX_TEAMS } from './teams.js';
 import { THEME_NAMES } from './themes.js';
 
-export const MENU_KEY = 'worms3d-menu';
+export const MENU_KEY = 'inselduell3d-menu';
 
 /** Erlaubte Werte je Einstellung (auch die Knöpfe im Startmenü kommen von hier). */
 export const MENU_OPTIONS = {
@@ -34,7 +34,7 @@ export const MENU_OPTIONS = {
 export function loadMenuSettings(defaults, storage = globalThis.localStorage ?? null) {
   const out = { ...defaults };
   try {
-    const saved = JSON.parse(storage?.getItem(MENU_KEY) ?? '{}');
+    const saved = JSON.parse(storage?.getItem(MENU_KEY) ?? storage?.getItem('worms3d-menu') ?? '{}');
     if (!saved || typeof saved !== 'object') return out;
     for (const [key, allowed] of Object.entries(MENU_OPTIONS)) {
       if (/** @type {any[]} */ (allowed).includes(saved[key])) out[key] = saved[key];

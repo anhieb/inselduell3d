@@ -85,7 +85,7 @@ test('Barrierefreiheit: große Schrift und Wackeln aus werden gemerkt', async ({
   await startFromMenu(page); // im Startmenü ist die Einstellungsleiste ausgeblendet
   // Über die Einstellungsleiste (lil-gui), wie ein Spieler es tun würde. Angesprochen über Rolle und
   // Beschriftung (wie ein Screenreader), nicht über CSS-Klassen: die heißen je nach lil-gui-Version anders.
-  await page.getByRole('button', { name: /Worms 3D – Einstellungen/ }).click();
+  await page.getByRole('button', { name: /Inselduell3D – Einstellungen/ }).click();
   await page.getByRole('checkbox', { name: 'Große Schrift' }).check();
   await page.getByRole('checkbox', { name: 'Bildschirmwackeln' }).uncheck();
   expect(await page.evaluate(() => document.body.classList.contains('big-ui'))).toBe(true);
@@ -199,5 +199,24 @@ test('KI-Stärke je Team: eigene Zeile je KI-Team, wird im Spiel benutzt und gem
   // Die Zeile "KI-Stärke" stellt wieder alle gleich ein
   await menu.locator('[data-key="difficulty"]').getByRole('button', { name: 'leicht', exact: true }).click();
   await expect(menu.locator('.sub-row button.on')).toHaveText(['leicht', 'leicht', 'leicht']);
+  expectNoErrors(errors);
+});
+
+test('Inselduell3D übernimmt alte Einstellungen und bevorzugt neue Werte', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('worms3d-menu', JSON.stringify({ teams: 3 }));
+    localStorage.setItem('worms3d-a11y', JSON.stringify({ cameraStyle: 'Ruhig' }));
+  });
+  const errors = await openGame(page);
+  const teams = page.locator('#menu [data-key="teams"] button.on');
+  await expect(teams).toHaveText('3');
+  expect(await page.evaluate(() => game.params.cameraStyle)).toBe('Ruhig');
+  await page.evaluate(() => {
+    localStorage.setItem('inselduell3d-menu', JSON.stringify({ teams: 4 }));
+    localStorage.setItem('inselduell3d-a11y', JSON.stringify({ cameraStyle: 'Klassisch' }));
+  });
+  await page.reload();
+  await expect(teams).toHaveText('4');
+  expect(await page.evaluate(() => game.params.cameraStyle)).toBe('Klassisch');
   expectNoErrors(errors);
 });

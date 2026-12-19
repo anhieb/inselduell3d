@@ -1,12 +1,12 @@
 # ---------------------------------------------------------------------------
-# Container-Image für Worms 3D (Multi-Stage-Build)
+# Container-Image für Inselduell3D (Multi-Stage-Build)
 #
 #   Stufe 1 "build":  Node installiert die Pakete und baut das Spiel (npm run build -> dist/)
 #   Stufe 2 "runtime": nur nginx und die fertigen Dateien. Node, Quellcode und
 #                      Entwicklungs-Pakete landen NICHT im Image (kleiner, weniger Angriffsfläche).
 #
-# Bauen:    docker build -t worms3d .
-# Starten:  docker run --rm -p 8080:8080 worms3d   ->  http://localhost:8080
+# Bauen:    docker build -t inselduell3d .
+# Starten:  docker run --rm -p 8080:8080 inselduell3d   ->  http://localhost:8080
 # ---------------------------------------------------------------------------
 
 # ---- Stufe 1: bauen ----

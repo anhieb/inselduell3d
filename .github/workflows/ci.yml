@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-# CI/CD-Pipeline für Worms 3D
+# CI/CD-Pipeline für Inselduell3D
 #
 #   1. test    bei jedem Push und Pull Request: Sicherheits-Audit, Logik-Tests,
 #              Build (inkl. SBOM und Lizenz-Prüfung), Browser-Tests
@@ -104,7 +104,7 @@ jobs:
           az bicep lint --file infra/main.bicep
 
       - name: Image bauen (Multi-Stage, nginx ohne root)
-        run: docker build -t worms3d:ci .
+        run: docker build -t inselduell3d:ci .
 
       # Trivy sucht bekannte Sicherheitsluecken im Betriebssystem und in den Paketen des Images.
       # Bewusst als festes Container-Image 0.69.3 und NICHT als trivy-action: Im Maerz 2026 wurden
@@ -114,16 +114,16 @@ jobs:
       - name: Sicherheits-Scan mit Trivy (bricht bei hohen oder kritischen Luecken ab)
         run: >
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.69.3@sha256:bcc376de8d77cfe086a917230e818dc9f8528e3c852f7b1aff648949b6258d1c
-          image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress worms3d:ci
+          image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress inselduell3d:ci
 
       - name: Rauchtest (startet der Container, kommen die Sicherheits-Header?)
         run: |
-          docker run -d --name worms3d -p 8080:8080 worms3d:ci
+          docker run -d --name inselduell3d -p 8080:8080 inselduell3d:ci
           for i in $(seq 1 20); do curl -fsI http://localhost:8080/ > headers.txt && break; sleep 1; done
           cat headers.txt
           grep -qi "frame-ancestors 'none'" headers.txt
           grep -qi "x-content-type-options: nosniff" headers.txt
-          docker rm -f worms3d
+          docker rm -f inselduell3d
 
   deploy:
     name: Auf GitHub Pages veroeffentlichen
