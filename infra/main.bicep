@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// Infrastruktur als Code (IaC) für Worms 3D auf Azure
+// Infrastruktur als Code (IaC) für Inselduell3D auf Azure
 //
 // Legt an:
 //   1. Log Analytics Workspace  - sammelt die Protokolle des Containers
@@ -11,8 +11,8 @@
 // Kontingent in der Regel aus. Vor dem Ausprobieren trotzdem die aktuelle Preisliste prüfen.
 //
 // Bereitstellen (Azure CLI, angemeldet mit "az login"):
-//   az group create -n rg-worms3d -l westeurope
-//   az deployment group create -g rg-worms3d -f infra/main.bicep -p image=ghcr.io/<name>/worms3d:latest
+//   az group create -n rg-inselduell3d -l westeurope
+//   az deployment group create -g rg-inselduell3d -f infra/main.bicep -p image=ghcr.io/<name>/inselduell3d:latest
 // ---------------------------------------------------------------------------
 
 @description('Azure-Region, Standard: die der Ressourcengruppe')
@@ -21,9 +21,9 @@ param location string = resourceGroup().location
 @description('Kurzer Name, aus dem alle Ressourcennamen gebildet werden')
 @minLength(3)
 @maxLength(20)
-param appName string = 'worms3d'
+param appName string = 'inselduell3d'
 
-@description('Container-Image, z. B. ghcr.io/<name>/worms3d:latest (muss öffentlich abrufbar sein)')
+@description('Container-Image, z. B. ghcr.io/<name>/inselduell3d:latest (muss öffentlich abrufbar sein)')
 param image string
 
 @description('Wie viele Instanzen höchstens laufen dürfen')
@@ -32,7 +32,7 @@ param image string
 param maxReplicas int = 1
 
 var tags = {
-  project: 'worms3d'
+  project: 'inselduell3d'
   course: 'Interaktive Grafikanwendungen'
 }
 

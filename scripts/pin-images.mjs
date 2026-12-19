@@ -19,7 +19,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 /** Dateien und die Images darin. Nur offizielle Images von Docker Hub. */
 const FILES = ['Dockerfile', '.github/workflows/ci.yml'];
 /** Selbst gebaute Images: gibt es auf Docker Hub nicht, bleiben unverändert */
-const LOCAL = new Set(['worms3d']);
+const LOCAL = new Set(['inselduell3d']);
 const IMAGE_RE =
   /(?<prefix>FROM\s+|docker run\s[^\n]*?\s)(?<name>[a-z][a-z0-9._/-]*):(?<tag>[A-Za-z0-9._-]+)(?:@sha256:[a-f0-9]{64})?/g;
 

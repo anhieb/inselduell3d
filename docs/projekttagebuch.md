@@ -327,11 +327,11 @@ main.js: 750 → 577 Zeilen.
 | `infra/main.bicep`             | Azure Container Apps mit Log Analytics. Skaliert ohne Besucher auf 0 Instanzen.                                                                                    |
 
 ```
-docker build -t worms3d .
-docker run --rm -p 8080:8080 worms3d          # -> http://localhost:8080
+docker build -t inselduell3d .
+docker run --rm -p 8080:8080 inselduell3d          # -> http://localhost:8080
 
-az group create -n rg-worms3d -l westeurope
-az deployment group create -g rg-worms3d -f infra/main.bicep -p image=ghcr.io/<name>/worms3d:latest
+az group create -n rg-inselduell3d -l westeurope
+az deployment group create -g rg-inselduell3d -f infra/main.bicep -p image=ghcr.io/<name>/inselduell3d:latest
 ```
 
 **Neuer CI-Job `container`:** Bicep kompilieren und prüfen, Image bauen, mit **Trivy** auf Sicherheitslücken scannen
@@ -716,8 +716,8 @@ Neue Tests: 7 Logik-Tests (`test/paket3.test.mjs`), 2 Browser-Tests (Einstellung
 
 ### Kamera am Bildschirmrand und mit gedrücktem Mausrad (`input.js`, `controls.js`, `camera.js`)
 
-Steht die Maus 0,25 s im 24 Pixel breiten Randstreifen links oder rechts, fährt die Kamera in diese Richtung, wie im
-klassischen Worms. Die kurze Wartezeit verhindert, dass ein Vorbeiwischen die Kamera bewegt. Abschaltbar unter
+Steht die Maus 0,25 s im 24 Pixel breiten Randstreifen links oder rechts, fährt die Kamera in diese Richtung.
+Die kurze Wartezeit verhindert, dass ein Vorbeiwischen die Kamera bewegt. Abschaltbar unter
 Einstellungen → Barrierefreiheit → „Kamera am Bildschirmrand“ (wird gemerkt). Mit gedrücktem Mausrad lässt sich der
 Ausschnitt jetzt ebenfalls verschieben (vorher: zoomen, was das Mausrad ohnehin schon tut).
 Die Hilfe im Pausenmenü nennt beides.

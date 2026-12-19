@@ -15,7 +15,7 @@ const STYLE = `
   #menu .card { width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto;
                 background: rgba(12, 22, 34, 0.92); border-radius: 14px; padding: 26px 28px;
                 box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45); }
-  #menu h1 { margin: 0; font-size: 40px; letter-spacing: 0.5px; }
+  #menu h1 { margin: 0; font-size: min(40px, 10vw); letter-spacing: 0.5px; }
   #menu h1 span { color: #ffd36b; }
   #menu h2 { margin: 0 0 14px; font-size: 26px; }
   #menu .sub { margin: 4px 0 20px; color: #a9b6c6; font-size: 14px; }
@@ -176,7 +176,7 @@ export class Menu {
     const s = this.settings;
     this.el.innerHTML = `
       <div class="card">
-        <h1>Worms <span>3D</span></h1>
+        <h1>Inselduell<span>3D</span></h1>
         <div class="sub">Rundenbasiertes Artillerie-Spiel mit zerstörbarer Insel</div>
         <div class="row"><div class="label">Modus</div><div class="seg" data-key="mode"></div></div>
         <div class="row"><div class="label">Teams</div><div class="seg" data-key="teams"></div></div>

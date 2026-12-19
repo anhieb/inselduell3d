@@ -1,6 +1,6 @@
-# Worms 3D
+# Inselduell3D
 
-Worms-Klon in 2.5D/3D mit **three.js** für das Fach *Interaktive Grafikanwendungen*.
+Rundenbasiertes Artilleriespiel in 2.5D/3D mit **three.js** für das Fach *Interaktive Grafikanwendungen*.
 Das Gameplay bleibt rundenbasiert und läuft auf einer Linie (X/Y), das Gelände hat aber echte Tiefe (Z),
 Licht, Schatten, Wasser-Shader und eine bewegliche Kamera.
 
@@ -149,20 +149,20 @@ in Zielrichtung.
    git config --global user.name "Dein Name"
    git config --global user.email "deine@mail.de"
    ```
-3. **Leeres Repository auf GitHub anlegen**: <https://github.com/new>, Name z. B. `worms3d`,
+3. **Leeres Repository auf GitHub anlegen**: <https://github.com/new>, Name z. B. `inselduell3d`,
    Sichtbarkeit **Public** (GitHub Pages ist bei kostenlosen Konten nur für öffentliche Repositories frei),
    **kein** README, keine .gitignore, keine Lizenz hinzufügen (sonst gibt es beim ersten Push einen Konflikt).
 4. **Hochladen** im Projektordner:
    ```
-   cd C:\Users\AnHieb\Desktop\worms3d
-   git remote add origin https://github.com/anhieb/worms3d.git
+   cd C:\Users\AnHieb\Desktop\inselduell3d
+   git remote add origin https://github.com/anhieb/inselduell3d.git
    git push -u origin main
    ```
    Beim ersten Push öffnet sich ein Browserfenster zur Anmeldung bei GitHub.
 5. **GitHub Pages einschalten**: im Repository *Settings → Pages → Build and deployment → Source: „GitHub Actions“*.
 6. **Pipeline beobachten**: Reiter *Actions*. Beim nächsten Push (oder *Run workflow*) laufen Audit, Lint, Format,
    Tests, Build, Browser-Tests und das Veröffentlichen. Das Spiel liegt dann unter
-   `https://anhieb.github.io/worms3d/`.
+   `https://anhieb.github.io/inselduell3d/`.
 
 Danach ist der Alltag: ändern → `git add -A` → `git commit -m "Was geändert wurde"` → `git push`.
 
@@ -173,4 +173,4 @@ Danach ist der Alltag: ändern → `git add -A` → `git commit -m "Was geänder
 |---|---|
 | [docs/projekttagebuch.md](docs/projekttagebuch.md) | Alle Entwicklungsschritte und Phasen mit Entscheidungen, Messwerten und gefundenen Fehlern |
 | [docs/grafik-und-entscheidungen.md](docs/grafik-und-entscheidungen.md) | Grafikkonzepte für die Präsentation, Entscheidungen und bewusste Grenzen |
-| `Worms3D_Softwareentwicklung_erklaert.pdf` | ausführliche Erklärung des ganzen Projekts (separat geliefert) |
+| Begleit-PDF zur Softwareentwicklung | ausführliche Erklärung des ganzen Projekts (separat geliefert) |

@@ -1,4 +1,4 @@
-# Inselduell 1.7 · Ausrüstung und Küstenflieger
+# Inselduell3D 1.7 · Ausrüstung und Küstenflieger
 
 Entpacke die ZIP in einen eigenen Ordner. Öffne dort ein Terminal neben `package.json` und starte mit Node.js 22.12+ oder 24.
 
@@ -22,7 +22,7 @@ Die Bilder in `docs/vorschau` zeigen Nahaufnahmen mit manuell gesetzter Testkame
 
 ---
 
-# Inselduell 1.6 · Fliegerfiguren
+# Inselduell3D 1.6 · Fliegerfiguren
 
 In einen eigenen Ordner entpacken. Im Ordner mit package.json mit Node.js 22.12+ oder 24 die beiden Befehle nacheinander aufrufen:
 
@@ -47,7 +47,7 @@ Die alten Bildvergleiche verwenden die ursprünglichen Modelle. test/pilot.test.
 
 ---
 
-# Inselduell 1.5 · Küste und Beleuchtung
+# Inselduell3D 1.5 · Küste und Beleuchtung
 
 In einen neuen Ordner entpacken und den Ordner mit package.json in VS Code öffnen. Mit Node.js 22.12+ oder 24 im Terminal starten:
 
@@ -81,7 +81,7 @@ Der Test in test/coast.test.mjs prüft die Textur, die Anzahl und Dauer der Well
 
 ---
 
-# Inselduell 1.4 · Himmel und Inseln
+# Inselduell3D 1.4 · Himmel und Inseln
 
 Entpacke das Archiv in einen neuen Ordner. Öffne in VS Code den Ordner mit package.json. Nutze Node.js 22.12+ oder 24 und führe im Terminal nacheinander aus:
 

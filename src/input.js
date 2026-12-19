@@ -16,7 +16,7 @@ const PREVENT_DEFAULT = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRig
 export const EDGE_MARGIN = 24;
 
 /**
- * Steht die Maus am linken oder rechten Bildschirmrand? (Kamera verschieben wie im klassischen Worms)
+ * Steht die Maus am linken oder rechten Bildschirmrand? (Kamera verschieben)
  * @param {number | null} x Mausposition in Pixeln (null = Maus nicht über dem Spiel)
  * @param {number} width Fensterbreite
  * @returns {-1 | 0 | 1}

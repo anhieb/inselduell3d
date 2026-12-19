@@ -1,9 +1,9 @@
 {
-  "name": "worms3d",
+  "name": "inselduell3d",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Worms-Klon in 2.5D/3D mit three.js (Projekt Interaktive Grafikanwendungen, HSHL)",
+  "description": "Rundenbasiertes Artilleriespiel in 2.5D/3D mit three.js (Projekt Interaktive Grafikanwendungen, HSHL)",
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/sbom.mjs",
