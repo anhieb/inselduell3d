@@ -88,6 +88,7 @@ test('Spielkern: Fässer gehören zur Partie und gehen bei Explosionen hoch', ()
   for (let i = 0; i < 60; i++) world.advance(STEP);
   const blasts = world.takeEvents().filter((e) => e.type === 'explosion');
   assert.ok(blasts.length >= 2, 'eigene Explosion plus Fass');
+  assert.ok(blasts.some((event) => event.source === 'barrel'));
   assert.equal(world.barrels.list.includes(b), false);
 });
 

@@ -1,3 +1,4 @@
+import { Impact, impactProfile } from './impact.js';
 import * as THREE from 'three';
 import { PHYSICS } from './physics.js';
 
@@ -31,6 +32,8 @@ const vec = () => new THREE.Vector3();
 export class Effects {
   constructor(scene, terrain, { maxDebris = 500, maxSmoke = 120 } = {}) {
     this.scene = scene;
+    this.impact = new Impact(scene);
+    this.density = 1;
     this.terrain = terrain;
     this.lightLevel = 1; // 0..1, dunkelt Rauch bei Nacht ab (wird von main.js gesetzt)
 
@@ -104,7 +107,10 @@ export class Effects {
 
   // ------------------------------------------------------------- Auslöser
 
-  explosion(pos, radius) {
+  explosion(pos, radius, source = 'default') {
+    const style = impactProfile(source);
+    this.impact.burst(pos, radius, source, this.density);
+    this.flash.color.setHSL(style.hue, 1, 0.68);
     // Feuer: ein großer Kern plus kleinere, aufsteigende Flammen
     for (let k = 0; k < 7; k++) {
       const core = k === 0;
@@ -127,6 +133,7 @@ export class Effects {
       this.scene.add(sprite);
       this._flames.push({
         sprite,
+        hue: style.hue,
         t: 0,
         dur: core ? 0.5 : 0.35 + Math.random() * 0.35,
         size: radius * (core ? 2.4 : 1.4 + Math.random()),
@@ -141,26 +148,54 @@ export class Effects {
 
     this.spawnDebris(
       pos,
-      Math.round(30 + radius * 14),
+      Math.round((30 + radius * 14) * this.density),
       [0x6b4a2f, 0x5a3e28, 0x4f7f3a, 0x7cbb57, 0x8a6f50],
       6 + radius * 2.2,
     );
-    this.spawnSmoke(pos, Math.round(8 + radius * 2), radius, { shade: 0.16 });
+    this.spawnSmoke(pos, Math.round((8 + radius * 2) * this.density), radius, { shade: style.smoke });
   }
 
   /** Wasserspritzer statt Krater (Projektil trifft das Meer). */
   splash(pos, radius = 2.5) {
-    this.spawnDebris(pos, 36, [0xcfeaf5, 0x9fd3e8, 0xffffff], 7);
+    this.impact.burst(pos, radius, 'water', this.density);
     this.spawnSmoke(pos, 5, radius, { rise: 3, life: 1.2, opacity: 0.5, shade: 0.75 });
   }
 
   /** Rauchspur hinter einem fliegenden Projektil. */
-  trail(pos, dt) {
+  trail(points, dt, weapon) {
     this._trailT -= dt;
-    if (this._trailT <= 0) {
-      this._trailT = 0.035;
-      this.spawnSmoke(pos, 1, 0.35, { rise: 0.3, life: 0.9, opacity: 0.35, shade: 0.45 });
+    if (this._trailT > 0) return;
+    const bomb = weapon === 'airstrike';
+    const guided = weapon === 'homing';
+    this._trailT = (bomb ? 0.075 : 0.03) / this.density;
+    for (const pos of points) {
+      this.spawnSmoke(pos, 1, bomb ? 0.24 : guided ? 0.29 : 0.42, {
+        rise: 0.36,
+        life: bomb ? 0.48 : 0.86,
+        opacity: 0.46,
+        shade: bomb ? 0.19 : 0.56,
+      });
+      if (!bomb) this.impact.emit(pos, 0, 0.35, 0, 0.105, 0.18, guided ? 0x65edff : 0xffae33, 0);
     }
+  }
+
+  reset() {
+    this.impact.reset();
+    this._trailT = this._flashT = this.flash.intensity = 0;
+    for (const f of this._flames) {
+      this.scene.remove(f.sprite);
+      f.sprite.material.dispose();
+    }
+    this._flames.length = 0;
+    for (const s of this._smoke) {
+      s.sprite.visible = false;
+      s.life = 0;
+    }
+    for (const [i, d] of this._data.entries()) {
+      d.life = 0;
+      this.debris.setMatrixAt(i, this._hidden);
+    }
+    this.debris.instanceMatrix.needsUpdate = true;
   }
 
   spawnDebris(origin, count, colors, speed) {
@@ -206,6 +241,7 @@ export class Effects {
 
   update(dt) {
     const T = this.terrain;
+    this.impact.update(dt, T.waterLevel);
 
     // Trümmer: Schwerkraft, Bodenkollision mit Abprallen, Verschwinden im Wasser
     for (let i = 0; i < this.maxDebris; i++) {
@@ -260,7 +296,7 @@ export class Effects {
       f.sprite.scale.set(size, size, 1);
       f.sprite.position.y += f.rise * dt;
       f.sprite.material.opacity = 0.85 * (1 - u) * (1 - u);
-      f.sprite.material.color.setHSL(0.09 - 0.07 * u, 1, 0.5 - 0.2 * u);
+      f.sprite.material.color.setHSL(f.hue * (1 - 0.8 * u), 1, 0.5 - 0.2 * u);
     }
 
     // Lichtblitz
