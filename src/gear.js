@@ -122,6 +122,11 @@ export function handModel(id) {
         }
       break;
     }
+    case 'choir':
+      oval(0x303268, 0.34, 0, 0, 0.215, 0.215, 0.215);
+      disk(gold, 0.34, 0, 0, 0.222, 0.035);
+      ring(gold, 0.34, 0.3, 0, 0.135, 0.021);
+      break;
     case 'grenade':
       oval(0x477245, 0.34, 0, 0, 0.181, 0.206, 0.181);
       for (const y of [-0.078, 0.027, 0.107]) disk(navy, 0.34, y, 0, 0.184 - Math.abs(y) * 0.22, 0.024);

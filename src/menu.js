@@ -59,7 +59,7 @@ const CONTROLS = [
   ['<kbd>↑</kbd> <kbd>↓</kbd>', 'zielen'],
   ['<kbd>Leertaste</kbd>', 'halten = Kraft aufladen, loslassen = Schuss'],
   ['<kbd>Tab</kbd>', 'nächste Waffe'],
-  ['<kbd>B</kbd> / Rechtsklick', 'Waffenmenü (dann <kbd>1</kbd>–<kbd>8</kbd> oder Klick)'],
+  ['<kbd>B</kbd> / Rechtsklick', 'Waffenmenü (Pfeile + Enter, 1–9 oder Klick)'],
   ['Luftschlag, Teleporter', '<kbd>←</kbd> <kbd>→</kbd> oder Mausklick = Ziel, <kbd>Leertaste</kbd> = auslösen'],
   [
     'Ninja-Seil',

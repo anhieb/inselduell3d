@@ -138,6 +138,7 @@ export function createControls(ctx) {
 
   /** Mausklick (x, y in -1..1). */
   function onClick(x, y) {
+    if (weaponMenu.isOpen) return;
     ray.setFromCamera(new THREE.Vector2(x, y), camera);
     // Luftschlag: Klick setzt den Zielpunkt (Schnitt des Mausstrahls mit der Spielebene z = 0)
     if (humanTurn() && state.tm.canFire && targeting()) {
@@ -159,6 +160,14 @@ export function createControls(ctx) {
    * @param {import('./input.js').Input} input
    */
   function update(dt, input) {
+    if (weaponMenu.isOpen) {
+      if (state.active) {
+        state.active.moveDir = 0;
+        state.active.reelDir = 0;
+      }
+      edgeTime = 0;
+      return;
+    }
     // Kamera seitlich schieben (geht immer, auch während die KI am Zug ist):
     // Tasten Q/E oder Maus am Bildschirmrand (nach kurzer Verweilzeit, damit ein Vorbeiwischen nichts bewegt)
     const edge = params.edgePan && !menu.open && !weaponMenu.isOpen ? input.edge() : 0;

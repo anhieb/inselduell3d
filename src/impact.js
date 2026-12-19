@@ -4,6 +4,7 @@ import { PHYSICS } from './physics.js';
 // Rein optische Profile. Reichweite und Schaden bleiben Sache des Spielkerns.
 const profiles = new Map([
   ['bazooka', { hue: 0.09, sparks: 34, lift: 0.65, smoke: 0.16 }],
+  ['choir', { hue: 0.135, sparks: 82, lift: 1.15, smoke: 0.16 }],
   ['grenade', { hue: 0.13, sparks: 54, lift: 0.45, smoke: 0.24 }],
   ['mine', { hue: 0.11, sparks: 42, lift: 1.65, smoke: 0.2 }],
   ['barrel', { hue: 0.04, sparks: 28, lift: 1.1, smoke: 0.055 }],
@@ -83,12 +84,12 @@ export class Impact {
     const ring = this.rings[this.ringIndex];
     this.ringIndex = (this.ringIndex + 1) % this.rings.length;
     ring.age = 0;
-    ring.duration = water ? 0.86 : 0.38;
+    ring.duration = water ? 0.86 : source === 'choir' ? 0.65 : 0.38;
     ring.radius = radius * (water ? 1.8 : 1.28);
     ring.mesh.position.copy(pos);
     ring.mesh.position.y += water ? 0.12 : radius * 0.16;
     ring.mesh.rotation.x = water ? -Math.PI / 2 : -1.22;
-    ring.mesh.material.color.set(water ? 0xe2fbff : 0xffe6aa);
+    ring.mesh.material.color.set(water ? 0xe2fbff : source === 'choir' ? 0xffce36 : 0xffe6aa);
     ring.mesh.visible = true;
     for (let i = 0; i < count; i++) {
       const angle = i * 2.4;

@@ -271,6 +271,8 @@ function pause() {
   state.paused = true;
   launcher.stopCharge(); // laufendes Aufladen abbrechen (sonst feuert es nach der Pause von allein)
   input.held.clear();
+  sound.stopChoir();
+  weaponMenu.close();
   menu.showPause();
 }
 
@@ -294,6 +296,7 @@ function showMainMenu() {
 
 // ------------------------------------------------------------- Spielstart
 function startGame(newIsland) {
+  sound.stopChoir();
   const seed = newIsland ? (FIXED_SEED ?? 1 + Math.floor(Math.random() * 9998)) : terrain.seed;
   const teams = buildTeams(params.mode, params.teams);
   assignDifficulty(teams, params.difficulty, params.aiLevels); // Stärke je KI-Team (Startmenü)
@@ -546,10 +549,16 @@ function simulate(dt) {
 }
 
 /** Darstellung an den Zustand des Kerns anpassen (einmal pro Bild). */
+let singingShot = null;
 function updateViews(dt) {
   const tm = world.tm;
   const shot = launcher.shot;
+  if (!shot) singingShot = null;
   if (shot) {
+    if (shot.weapon.id === 'choir' && shot.timeLeft !== undefined && singingShot !== shot) {
+      singingShot = shot;
+      sound.choir();
+    }
     if (shot.weapon.usesWind) fx.trail(shot.trailPoints ?? [shot.pos], dt, shot.weapon.id);
     if (shot.timeLeft !== undefined) hud.setFuse(shot.pos, shot.timeLeft);
   }
@@ -558,7 +567,8 @@ function updateViews(dt) {
     view.detailed = params.pilots;
     view.reduce = stillHorizon.matches;
     view.charge = w === world.active && launcher.charging ? launcher.power : 0;
-    view.threat = !!shot?.pos && shot.weapon.id === 'grenade' && shot.pos.distanceToSquared(w.pos) < 16;
+    view.threat =
+      !!shot?.pos && ['grenade', 'choir'].includes(shot.weapon.id) && shot.pos.distanceToSquared(w.pos) < 16;
     view.update(dt);
   }
   graves.update(dt, terrain);
@@ -630,6 +640,11 @@ function frame(timestamp) {
   water.update(timer.getElapsed(), camera);
   const a = world.active;
   hud.update(dt, world.worms, world.tm.canMove ? a : null);
+  weaponMenu.showEquipped(
+    launcher.weaponId,
+    a?.alive ? a.team : null,
+    !!a && !a.team.ai && world.tm.canFire && !launcher.charging,
+  );
   hud.setTurn(world.tm, a ? weaponLabel(launcher.weapon, a.team) : launcher.weapon.name);
 
   // Spiegelung zuerst: das Wasser braucht das Spiegelbild dieses Bildes

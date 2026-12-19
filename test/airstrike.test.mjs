@@ -80,7 +80,7 @@ test('Luftschlag im Spiel: alle Bomben explodieren, Treffer wie vorausberechnet,
   assert.equal(s.launcher.strike(s.shooter, s.terrain), false);
   s.launcher.select('airstrike', s.shooter.team);
   assert.equal(s.launcher.weaponId, 'bazooka', 'leere Waffe wurde gewaehlt');
-  const order = ['grenade', 'homing', 'shotgun', 'dynamite', 'rope', 'teleport', 'bazooka']; // Luftschlag leer: wird übersprungen
+  const order = ['grenade', 'homing', 'shotgun', 'dynamite', 'rope', 'teleport', 'choir', 'bazooka']; // Luftschlag leer: wird übersprungen
   for (const id of order) assert.equal(s.launcher.cycleWeapon(s.shooter.team).id, id);
 });
 
