@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { damping, flightFrame, impactFrame, shakeStrength } from './camera-framing.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 // Kameraperspektiven nah am aktiven Wurm: Abstand Kamera - Blickpunkt
@@ -47,6 +48,14 @@ export class CameraRig {
     this.mode = 'orbit';
     // Bildschirmwackeln bei Explosionen: aus, wenn das System "Bewegung reduzieren" meldet
     this.shakeEnabled = !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    this.style = this.shakeEnabled ? 'Dynamisch' : 'Ruhig';
+    this._flightLast = new THREE.Vector3();
+    this._flightVelocity = new THREE.Vector3();
+    this._flightPoint = new THREE.Vector3();
+    this._airstrike = false;
+    this._overview = false;
+    /** @type {((x: number, z: number) => number) | null} */
+    this.floor = null; // minimale Kamerahöhe, vom Aufrufer bereitgestellt
     this.pos = new THREE.Vector3(); // "echte" Kameraposition in den Automatik-Modi
     this.look = new THREE.Vector3();
     this.goalPos = new THREE.Vector3();
@@ -64,6 +73,9 @@ export class CameraRig {
     this._trackLast = new THREE.Vector3();
     this._catchUp = false;
 
+    c.addEventListener('start', () => {
+      this._catchUp = false;
+    });
     this.preset('angled', true);
   }
 
@@ -75,9 +87,17 @@ export class CameraRig {
     if (!p) return;
     this.target = null;
     this.saved = null;
+    this._overview = name === 'top';
     const pos = new THREE.Vector3(...p.pos);
+    if (this._overview && Number.isFinite(this.panLimit)) {
+      const halfFov = THREE.MathUtils.degToRad(this.camera.fov / 2);
+      const fit = (this.panLimit * 1.12) / (Math.tan(halfFov) * Math.max(0.25, this.camera.aspect)) + 10;
+      this.controls.maxDistance = Math.max(170, fit);
+      pos.setLength(Math.max(pos.length(), fit));
+    }
     const look = new THREE.Vector3(...p.look);
     if (instant) {
+      this._clearShake();
       this.camera.position.copy(pos);
       this.controls.target.copy(look);
       this.controls.enabled = true;
@@ -99,10 +119,22 @@ export class CameraRig {
     const p = fn && fn();
     if (p) this._trackLast.copy(p);
     this._catchUp = jump;
+    if (p && jump && this._overview) {
+      this.presetAround('side', p);
+    } else if (p && jump && this.mode === 'return') {
+      // Der nächste Zug beginnt oft schon während der Rückfahrt.
+      this.goalPos.sub(this.goalLook).add(p);
+      this.goalLook.copy(p);
+      this._lift(this.goalPos);
+      this._catchUp = false;
+    }
   }
 
   /** Kamera sofort auf einen Punkt setzen, mit gegebenem Abstand (offset = Kamera - Punkt). */
   place(look, offset) {
+    this._clearShake();
+    this.shake = 0;
+    this._overview = false;
     this.target = null;
     this.saved = null;
     this.camera.position.copy(look).add(offset);
@@ -122,6 +154,7 @@ export class CameraRig {
     this.target = null;
     this.saved = null;
     this._catchUp = false;
+    this._overview = false;
     this._begin('goto', look.clone().add(offset), look, 3);
   }
 
@@ -147,19 +180,53 @@ export class CameraRig {
   }
 
   /** Einem Objekt folgen (Pose vorher merken, um später dorthin zurückzukehren). */
-  follow(object3D) {
+  follow(object3D, weapon = '') {
+    if (this.style === 'Ruhig') return;
     this._saveIfOrbit();
     this.target = object3D;
-    this._begin('follow', this.goalPos, this.goalLook, 3.2);
+    this._airstrike = weapon === 'airstrike';
+    object3D.getWorldPosition(this._flightLast);
+    this._flightVelocity.set(0, 0, 0);
+    const frame = this._flightFrame(this._flightLast);
+    this._begin('follow', frame.pos, frame.look, this.style === 'Klassisch' ? 3.2 : 4.8);
   }
 
-  /** Auf einen Einschlagspunkt zoomen, kurz halten, wackeln, dann zurück. */
-  impact(point) {
+  _flightFrame(point) {
+    if (this.style === 'Klassisch') return { look: point, pos: point.clone().add(FOLLOW_OFFSET) };
+    return flightFrame(point, this._flightVelocity, this.camera.aspect, this._airstrike);
+  }
+
+  /** Auf den Einschlag zoomen, kurz halten und dann zurück. */
+  impact(point, radius = 4) {
+    if (this.style === 'Ruhig') return;
     this._saveIfOrbit();
     this.target = null;
-    this._begin('impact', point.clone().add(IMPACT_OFFSET), point, 2.4);
+    const frame =
+      this.style === 'Klassisch'
+        ? { look: point, pos: point.clone().add(IMPACT_OFFSET) }
+        : impactFrame(point, radius, this.camera.aspect);
+    this._begin('impact', frame.pos, frame.look, this.style === 'Klassisch' ? 2.4 : 4);
     this.holdTimer = 1.8;
-    this.addShake(1);
+  }
+
+  /** Komfortmodus kann auch während eines Schusses aktiviert werden. */
+  setStyle(style) {
+    if (this.style === style) return;
+    this.style = style;
+    if (style === 'Ruhig' && (this.mode === 'follow' || this.mode === 'impact' || this.mode === 'return')) {
+      const hadSaved = !!this.saved;
+      this.release();
+      if (hadSaved) {
+        this.pos.copy(this.goalPos);
+        this.look.copy(this.goalLook);
+        this._finish();
+      }
+    }
+  }
+
+  shakeAt(point, radius) {
+    const look = this.mode === 'orbit' ? this.controls.target : this.look;
+    this.addShake(shakeStrength(look.distanceTo(point), radius));
   }
 
   /** Zur gemerkten Pose zurückfahren und die freie Kamera wieder freigeben. */
@@ -183,16 +250,16 @@ export class CameraRig {
   }
 
   addShake(amount) {
-    if (!this.shakeEnabled) return; // Barrierefreiheit: Wackeln abschaltbar
+    if (!this.shakeEnabled || this.style === 'Ruhig') return; // Barrierefreiheit: Wackeln abschaltbar
     this.shake = Math.min(1.5, this.shake + amount);
   }
 
   update(dt) {
     // Wackel-Offset vom letzten Frame entfernen, damit die Logik mit der echten Pose rechnet
-    this.camera.position.sub(this._shakeOffset);
-    this._shakeOffset.set(0, 0, 0);
+    this._clearShake();
+    if (!this.shakeEnabled || this.style === 'Ruhig') this.shake = 0;
 
-    const k = 1 - Math.exp(-this.rate * dt); // framerate-unabhängige Glättung
+    const k = damping(this.rate, dt); // framerate-unabhängige Glättung
     switch (this.mode) {
       case 'orbit':
         this._updateTracking(dt);
@@ -200,8 +267,15 @@ export class CameraRig {
         break;
       case 'follow':
         if (this.target) {
-          this.goalLook.copy(this.target.position);
-          this.goalPos.copy(this.target.position).add(FOLLOW_OFFSET);
+          this.target.getWorldPosition(this._flightPoint);
+          const motion = this._flightPoint.clone().sub(this._flightLast).divideScalar(Math.max(dt, 0.001));
+          motion.clampLength(0, 55);
+          this._flightVelocity.lerp(motion, damping(6, dt));
+          this._flightLast.copy(this._flightPoint);
+          const frame = this._flightFrame(this._flightPoint);
+          this.goalLook.copy(frame.look);
+          this.goalPos.copy(frame.pos);
+          this._lift(this.goalPos);
         }
         this._approach(k);
         break;
@@ -212,6 +286,7 @@ export class CameraRig {
         break;
       case 'goto':
       case 'return':
+        this._lift(this.goalPos);
         this._approach(k);
         if (this.pos.distanceToSquared(this.goalPos) < 0.04 && this.look.distanceToSquared(this.goalLook) < 0.04) {
           this._finish();
@@ -254,7 +329,11 @@ export class CameraRig {
   }
 
   _saveIfOrbit() {
-    if (this.mode === 'orbit') this.saved = { pos: this._base(), look: this.controls.target.clone() };
+    if (this.saved) return;
+    this.saved =
+      this.mode === 'orbit'
+        ? { pos: this._base(), look: this.controls.target.clone() }
+        : { pos: this.pos.clone(), look: this.look.clone() };
   }
 
   _begin(mode, goalPos, goalLook, rate) {
@@ -262,9 +341,11 @@ export class CameraRig {
       this.pos.copy(this._base());
       this.look.copy(this.controls.target);
     }
+    this._clearShake();
     this.mode = mode;
     this.controls.enabled = false;
     this.goalPos.copy(goalPos);
+    this._lift(this.goalPos);
     this.goalLook.copy(goalLook);
     this.rate = rate;
   }
@@ -272,11 +353,24 @@ export class CameraRig {
   _approach(k) {
     this.pos.lerp(this.goalPos, k);
     this.look.lerp(this.goalLook, k);
+    // Nur automatische Kamerafahrten: nicht in Berg oder Wasser eintauchen.
+    this._lift(this.pos);
     this.camera.position.copy(this.pos);
     this.camera.lookAt(this.look);
   }
 
+  _clearShake() {
+    this.camera.position.sub(this._shakeOffset);
+    this._shakeOffset.set(0, 0, 0);
+  }
+
+  _lift(pos) {
+    if (this.floor) pos.y = Math.max(pos.y, this.floor(pos.x, pos.z));
+  }
+
   _finish() {
+    this._clearShake();
+    this._lift(this.pos);
     this.camera.position.copy(this.pos);
     this.controls.target.copy(this.look);
     this.controls.enabled = true;
