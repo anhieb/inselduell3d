@@ -247,6 +247,12 @@ test('Partielänge: Lebenspunkte und Flut gelten für beide Teams und bleiben ge
 test('Schmales Fenster: Pfeilauswahl, Startknopf und freie Sicht auf Teamwerte', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 690 });
   const errors = await openGame(page);
+  await expect(page.locator('[data-act="start"]')).toBeFocused();
+  // Die neuen Übungsmodi liegen zwischen Startknopf und dem Rücksprung zur Moduswahl.
+  await page.keyboard.press('Tab');
+  await expect(page.locator('[data-act="tutorial"]')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('[data-act="training"]')).toBeFocused();
   await page.keyboard.press('Tab');
   const mode = page.locator('[data-key="mode"] button');
   await expect(mode.first()).toBeFocused();
