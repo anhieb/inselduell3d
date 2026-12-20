@@ -307,7 +307,8 @@ export class World {
   /** @param {Worm} w */
   _handleWormEvents(w) {
     for (const e of w.takeEvents()) {
-      if (e.type === 'damage') {
+      if (e.type === 'land') this.emit({ type: 'land', drop: e.drop });
+      else if (e.type === 'damage') {
         const by = this.attacker();
         this.stats.damage(w, e.amount, by);
         this.tm.wormHurt(w);

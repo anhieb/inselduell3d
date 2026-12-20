@@ -76,6 +76,10 @@ export function createControls(ctx) {
 
   /** Einzelner Tastendruck. */
   function onPress(code) {
+    if (menu.open && code === 'KeyM') {
+      sound.toggleMute();
+      return;
+    }
     if (menu.open) {
       menu.handleKey(code); // im Menü nur Enter (starten) und Esc (weiter)
       return;

@@ -21,6 +21,7 @@ import { THEME_NAMES } from './themes.js';
  * @param {(v: number) => void} on.suddenDeathTurn
  * @param {(v: number) => void} on.clouds
  * @param {(v: number) => void} on.volume
+ * @param {(key:string,v:number)=>void} on.mix
  * @param {(v: number) => void} on.waterLevel
  * @param {(v: boolean) => void} on.wireframe
  * @param {() => void} on.accessibility Große Schrift oder Bildschirmwackeln geändert
@@ -84,6 +85,14 @@ export function createSettingsPanel(params, on) {
   gui.add(params, 'slowmo').name('Zeitlupe bei K.o.');
   gui.add(params, 'volume', 0, 1, 0.05).name('Lautstärke (M = stumm)').onChange(on.volume);
 
+  const audio = gui.addFolder('Ton');
+  for (const [key, label] of Object.entries({ music: 'Menümusik', ambient: 'Umgebung', effects: 'Spieleffekte' })) {
+    audio
+      .add(params, key, 0, 1, 0.05)
+      .name(label)
+      .onChange((v) => on.mix(key, v));
+  }
+  audio.close();
   const fCamera = gui.addFolder('Kamera');
   fCamera.add(params, 'cameraStyle', CAMERA_STYLES).name('Kamerastil').onChange(on.accessibility);
   fCamera.add(params, 'camSide').name('Seite (1)');

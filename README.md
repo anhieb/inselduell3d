@@ -204,3 +204,18 @@ einer Zeile, die **Leertaste** wählt den fokussierten Wert und **Enter** starte
 Auf kleinen Bildschirmen lassen sich die Einstellungen unabhängig vom Startknopf scrollen.
 Die Zahlen neben den Teams zeigen die verbleibenden Lebenspunkte aller lebenden Würmer des Teams.
 Der Windpfeil zeigt die Windrichtung. **Esc** öffnet die Pause mit der vollständigen Steuerung.
+
+## Sound und Atmosphäre ab Version 1.13
+
+Ein Klick auf eine Menüoption oder eine Taste aktiviert Web Audio. Die eigene
+Melodie läuft im Hauptmenü und klingt beim Spielstart aus. Wer sofort startet,
+hört direkt die Spielkulisse. **M** schaltet den gesamten Ton ein und aus.
+Unter **Einstellungen → Ton** lassen sich Menümusik, Umgebung und Spieleffekte
+getrennt regeln. Diese drei Werte speichert das Spiel lokal im Browser.
+
+Die Brandung schwillt in Wellen an. Windstärke und Inselthema verändern den
+Klang, auf der Wiese rufen gelegentlich Möwen. Beim Luftschlag folgen
+Stereoposition und Tonhöhe dem Flugzeug. Die Pause dämpft die Umgebung,
+ein ausgeblendeter Tab setzt den Audiokontext aus.
+Die neuen Klänge entstehen in Web Audio. Die Chorbombe verwendet weiterhin
+die lokale Datei `halleluja.wav`.

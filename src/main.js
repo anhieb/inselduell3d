@@ -84,6 +84,10 @@ const mineViews = new MineViews(scene);
 const barrelViews = new BarrelViews(scene);
 const ropeView = new RopeView(scene);
 const sound = new Sound();
+// Die Menüknöpfe fangen Eingaben vor der Spielsteuerung ab.
+for (const type of ['keydown', 'pointerdown', 'click']) {
+  window.addEventListener(type, () => sound.unlock(), { capture: true, once: true });
+}
 const graves = new Graves(scene);
 const perf = new FrameStats(); // Zeit pro Bild je Abschnitt (Anzeige mit ?perf)
 const slowmo = new SlowMotion(); // Zeitlupe bei tödlichen Treffern
@@ -123,6 +127,7 @@ const params = {
   turnTime: RULES.turnTime,
   waterLevel: terrain.waterLevel,
   volume: sound.volume,
+  ...sound.mix,
   suddenDeathTurn: RULES.suddenDeathTurn,
   wireframe: false,
   bloom: display.bloomByDefault,
@@ -210,6 +215,7 @@ const panel = createSettingsPanel(params, {
   suddenDeathTurn: (v) => (world.tm.rules.suddenDeathTurn = v),
   clouds: (v) => (env.cloudCover = v),
   volume: (v) => sound.setVolume(v),
+  mix: (key, v) => sound.setMix(key, v),
   waterLevel: (v) => world.setWaterLevel(v, true),
   wireframe: (v) => (terrain.material.wireframe = v),
   accessibility: applyAccessibility,
@@ -385,7 +391,7 @@ function handleWorldEvents() {
         shooter?.motion.fire(w.id);
         scene.add(e.shot.mesh);
         rig.follow(e.shot.focus ?? e.shot.mesh, w.id); // Luftschlag: Blickpunkt wandert vom Flugzeug zu den Bomben
-        sound[w.fireSound ?? 'launch']?.();
+        if (w.fireSound !== 'airstrike') sound[w.fireSound ?? 'launch']?.();
         if (w.fireMessage) hud.message(w.fireMessage, 1.3);
         break;
       }
@@ -429,6 +435,9 @@ function handleWorldEvents() {
       case 'tick':
       case 'mineArmed':
         sound.tick();
+        break;
+      case 'land':
+        sound.land(e.drop);
         break;
       case 'wormDamage':
         for (const [w, view] of state.views) if (w === e.worm) view.hit = 1;
@@ -630,6 +639,16 @@ function frame(timestamp) {
   perf.begin('Logik');
   if (!state.paused) simulate(dt * scale);
   perf.end('Logik');
+  if (sound.ready) {
+    const shot = launcher.shot;
+    sound.scene?.update(
+      menu.screen,
+      menu.screen === 'start' ? menu.settings.theme : params.theme,
+      world.tm.wind,
+      world.tm.rules.windMax,
+      shot?.weapon.fireSound === 'airstrike' ? shot : null,
+    );
+  }
   rig.update(dt);
   env.sky.position.copy(camera.position);
   const light = fx.flash;
