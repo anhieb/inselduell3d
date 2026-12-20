@@ -68,7 +68,7 @@ export const WEAPONS = {
     fireSound: 'throw',
     name: 'Granate',
     radius: 4,
-    damage: 45,
+    damage: 47,
     minSpeed: 6,
     maxSpeed: 30,
     usesWind: false,

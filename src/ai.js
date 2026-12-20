@@ -52,7 +52,9 @@ const LIMITED_PENALTY = 15; // begrenzte Waffen müssen um so viel besser sein, 
 
 /** Die KI spart den Luftschlag für später auf. Ein klar besserer Treffer darf sich wiederholen. */
 export function weaponValue(weapon, robust, team) {
-  const reserve = Number.isFinite(weapon.ammo) ? LIMITED_PENALTY : 0;
+  // Nach einem Kistenfund ist ein zusätzlicher Vorrat weniger kostbar.
+  const stock = team?.ammo?.[weapon.id] ?? weapon.ammo;
+  const reserve = Number.isFinite(weapon.ammo) ? LIMITED_PENALTY / Math.max(1, 1 + stock - weapon.ammo) : 0;
   const repeat = team?.lastAttack === weapon.id ? 9 : 0;
   const early = weapon.id === 'airstrike' && (team?.turnsPlayed ?? 3) <= 2 ? 35 : 0;
   // Eine positive Alternative bleibt besser als ein Fehlschuss.

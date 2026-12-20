@@ -32,6 +32,7 @@ const DOWN = ['ArrowDown', 'KeyS'];
  * @param {import('./weapon-menu.js').WeaponMenu} ctx.weaponMenu
  * @param {Record<string, any>} ctx.params
  * @param {object} ctx.actions
+ * @param {() => void} ctx.actions.resetPractice
  * @param {() => void} ctx.actions.pause
  * @param {(newIsland: boolean) => void} ctx.actions.startGame
  * @param {(point: THREE.Vector3, radius: number, damage: number) => void} ctx.actions.detonate
@@ -128,6 +129,9 @@ export function createControls(ctx) {
         break;
       case 'KeyF':
         rig.track(actions.focusPoint, true); // zurück zum aktiven Wurm
+        break;
+      case 'KeyR':
+        actions.resetPractice();
         break;
       case 'KeyN':
         actions.startGame(true); // neue Insel, sofort weiterspielen
