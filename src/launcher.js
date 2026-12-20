@@ -107,6 +107,7 @@ export class Launcher {
     this.shot = null;
     /** @type {number | null} Zielpunkt für Waffen mit Zielpunkt (null = noch nicht gesetzt) */
     this.targetX = null;
+    this.targetAdjusted = false;
     this.turnShots = 0; // Schüsse in dieser Runde (Schrotflinte: 2 erlaubt)
     this._lastPower = new WeakMap(); // Wurm -> zuletzt benutzte Kraft (für die Vorschau)
   }
@@ -136,6 +137,7 @@ export class Launcher {
     if (this.locked || this.charging || this.shot || ammoLeft(team, weaponId) <= 0) return false;
     this.weaponId = weaponId;
     this.targetX = null;
+    this.targetAdjusted = false;
     return true;
   }
 
@@ -151,6 +153,7 @@ export class Launcher {
       }
     }
     this.targetX = null;
+    this.targetAdjusted = false;
     return this.weapon;
   }
 
@@ -158,17 +161,19 @@ export class Launcher {
   select(weaponId, team) {
     this.weaponId = ammoLeft(team, weaponId) > 0 ? weaponId : WEAPON_ORDER.find((id) => ammoLeft(team, id) > 0);
     this.targetX = null;
+    this.targetAdjusted = false;
     this.turnShots = 0; // neue Runde
   }
 
   /** Zielpunkt für den Luftschlag (beim ersten Aufruf vor dem Wurm). */
   /** @returns {number} gesetzter Zielpunkt (falls noch keiner gesetzt war: vor dem Wurm) */
   ensureTarget(shooter, terrain) {
-    if (this.targetX === null) this.setTarget(shooter.pos.x + shooter.facing * TARGET_DEFAULT_DIST, terrain);
+    if (this.targetX === null) this.setTarget(shooter.pos.x + shooter.facing * TARGET_DEFAULT_DIST, terrain, false);
     return /** @type {number} */ (this.targetX);
   }
 
-  setTarget(x, terrain) {
+  setTarget(x, terrain, adjusted = true) {
+    this.targetAdjusted = adjusted;
     const lim = terrain.width / 2 - 2;
     this.targetX = Math.max(-lim, Math.min(lim, x));
   }
@@ -185,6 +190,7 @@ export class Launcher {
     this.shot.owner = shooter;
     this.shot.weapon = weapon;
     this.targetX = null;
+    this.targetAdjusted = false;
     this.hooks.onFire(this.shot);
     return true;
   }
@@ -291,6 +297,7 @@ export class Launcher {
     this.shot = null;
     this.weaponId = 'bazooka';
     this.targetX = null;
+    this.targetAdjusted = false;
     this.turnShots = 0;
     if (shot) shot.dispose();
     return shot;

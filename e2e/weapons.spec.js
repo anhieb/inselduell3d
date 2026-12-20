@@ -152,3 +152,49 @@ test('Chorbombe mit Pfeilen auswählen, mit Enter bestätigen und werfen', async
   await page.waitForFunction(() => !game.launcher.shot);
   expectNoErrors(errors);
 });
+
+test('Waffenwahl behält die individuelle Kamera bis zum aktiven Zielen', async ({ page }) => {
+  const errors = await openGame(page);
+  await startFromMenu(page, { worms: 1 });
+  await freezeTurnTimer(page);
+  await page.waitForFunction(() => game.active.onGround && game.tm.canFire && game.rig.mode === 'orbit');
+  await page.evaluate(() => {
+    const { rig, THREE } = game;
+    rig.track(rig.trackFn, false);
+    rig.place(rig.trackFn(), new THREE.Vector3(-5, 7, 19));
+  });
+  const pose = () =>
+    page.evaluate(() => {
+      const { camera, rig } = game;
+      return [
+        ...camera.position.toArray(),
+        ...camera.quaternion.toArray(),
+        ...rig.controls.target.toArray(),
+        camera.zoom,
+        camera.fov,
+      ].map((v) => Math.round(v * 10000));
+    });
+  const before = await pose();
+  for (const [key, id] of [
+    ['Digit6', 'airstrike'],
+    ['Digit1', 'bazooka'],
+    ['Digit8', 'teleport'],
+  ]) {
+    await page.keyboard.press('KeyB');
+    await page.keyboard.press(key);
+    await page.waitForFunction(
+      (w) => game.launcher.weaponId === w && (w === 'bazooka' || game.launcher.targetX !== null),
+      id,
+    );
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    expect(await pose()).toEqual(before);
+  }
+  await page.keyboard.down('ArrowRight');
+  await page.waitForFunction(() => Math.abs(game.rig.controls.target.x - game.active.pos.x) > 0.5);
+  await page.keyboard.up('ArrowRight');
+  expect(await page.evaluate(() => game.camera.position.distanceTo(game.rig.controls.target))).toBeCloseTo(
+    Math.hypot(5, 7, 19),
+    5,
+  );
+  expectNoErrors(errors);
+});

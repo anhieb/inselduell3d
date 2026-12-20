@@ -84,11 +84,41 @@ export function planting(scene, terrain) {
       if (terrain.scorch[k] > 0.025) continue;
       if (tree) {
         add(trunks, x, y + 0.74 * size, z, size, size, size, 0x71442b, a);
-        add(crowns, x, y + 2.6 * size, z, 1.4 * size, 1.32 * size, 1.26 * size, c < 0.5 ? 0x327748 : 0x50852d, a);
-        add(crowns, x - 0.72 * size, y + 2.35 * size, z + 0.45, size, 0.92 * size, size, 0x70a337, a);
-        add(crowns, x + 0.4 * size, y + 3.1 * size, z + 0.25, size, size, size, c < 0.5 ? 0x8dbb38 : 0xa8c83e, a);
+        add(crowns, x, y + 2.6 * size, z, 1.4 * size, 1.32 * size, 1.26 * size, c < 0.5 ? 0x1e684c : 0x38773b, a);
+        add(
+          crowns,
+          x - (0.53 + 0.53 * c) * size,
+          y + (2.12 + c * 0.56) * size,
+          z + 0.45,
+          size,
+          0.92 * size,
+          size,
+          0x60a342,
+          a,
+        );
+        add(
+          crowns,
+          x + 0.52 * size,
+          y + (2.92 + c * 0.65) * size,
+          z + 0.25,
+          size,
+          size,
+          size,
+          c < 0.5 ? 0x8dbb38 : 0xa8c83e,
+          a,
+        );
       } else if (stone) {
-        add(stones, x, y, z, 0.54 * size, 0.38 * size, 0.42 * size, c < 0.5 ? 0x938776 : 0xb6ab8e, a);
+        add(
+          stones,
+          x,
+          y,
+          z,
+          (0.42 + c * 0.36) * size,
+          (0.22 + c * 0.35) * size,
+          0.42 * size,
+          c < 0.5 ? 0x938776 : 0xb6ab8e,
+          a,
+        );
       } else {
         add(grass, x, y, z, size, size, size, c < 0.5 ? 0x558d2d : 0x9ac439, a);
         if (c > 0.89) add(stones, x, y + 0.27 * size, z, 0.1, 0.085, 0.1, c > 0.94 ? 0xffca39 : 0xfff6cf, a);

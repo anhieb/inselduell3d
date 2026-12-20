@@ -70,9 +70,9 @@ export function createSettingsPanel(params, on) {
       select.updateDisplay();
     }
   });
-  gui.add(params, 'meadow').name('Wiese · Bodendetails');
+  gui.add(params, 'meadow').name('Bodendetails');
   gui.add(params, 'plants').name('Inseldekoration');
-  gui.add(params, 'panorama').name('Himmel und Inseln');
+  gui.add(params, 'panorama').name('Himmel und Inseln').onChange(on.environment);
   gui.add(params, 'pilots').name('Fliegerfiguren');
   gui.add(params, 'coast').name('Brandung und Flachwasser');
   gui.add(params, 'bloom').name('Leuchteffekt (Bloom)');

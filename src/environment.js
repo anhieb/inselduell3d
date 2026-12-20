@@ -220,7 +220,7 @@ export class Environment {
   }
 
   /** hour: 0..24 (6 = Sonnenaufgang, 12 = Mittag, 18 = Sonnenuntergang, 0 = Mitternacht) */
-  setHour(hour) {
+  setHour(hour, panorama = true) {
     this.hour = hour;
     const a = ((hour - 6) / 12) * Math.PI;
     const elev = Math.sin(a); // Sonnenhöhe: +1 Mittag, 0 Horizont, -1 Mitternacht
@@ -256,6 +256,13 @@ export class Environment {
     this.hemi.color.copy(this.horizon).lerp(this.top, 0.5);
     this.hemi.groundColor.setRGB(0.35, 0.28, 0.2).multiplyScalar(0.2 + 0.8 * hemiDay);
 
+    // Kühles Fülllicht in den Schatten, warme Sonnenflächen. Die Nacht bleibt unverändert.
+    if (panorama) {
+      this.hemi.color.b *= 1 + 0.15 * hemiDay;
+      this.hemi.groundColor.b += 0.085 * hemiDay;
+      this.hemi.groundColor.r -= 0.055 * hemiDay;
+      this.sun.color.b *= 1 - 0.075 * smooth(0, 0.35, elev);
+    }
     this.scene.fog.color.copy(this.horizon);
 
     const u = this.skyMaterial.uniforms;

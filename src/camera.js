@@ -137,6 +137,11 @@ export class CameraRig {
     this._overview = false;
     this.target = null;
     this.saved = null;
+    // Restbewegung der Menürotation vor dem Setzen der neuen Ansicht abbauen.
+    const dampingEnabled = this.controls.enableDamping;
+    this.controls.enableDamping = false;
+    this.controls.update();
+    this.controls.enableDamping = dampingEnabled;
     this.camera.position.copy(look).add(offset);
     this.controls.target.copy(look);
     this.controls.enabled = true;
@@ -319,7 +324,8 @@ export class CameraRig {
       return;
     }
     // Kamera und Blickpunkt gemeinsam verschieben: Blickwinkel und Zoom bleiben erhalten
-    delta.multiplyScalar(1 - Math.exp(-4 * dt));
+    // Auch bei weit entfernten Zielen die anfängliche Schwenkgeschwindigkeit begrenzen.
+    delta.clampLength(0, 12).multiplyScalar(damping(4, dt));
     this.camera.position.add(delta);
     this.controls.target.add(delta);
   }
