@@ -1,3 +1,4 @@
+import { previewPath } from './launcher.js';
 import * as THREE from 'three';
 
 // ---------------------------------------------------------------------------
@@ -88,10 +89,13 @@ export class AimIndicator {
       'position',
       new THREE.BufferAttribute(new Float32Array(MAX_DOTS * 3), 3).setUsage(THREE.DynamicDrawUsage),
     );
-    dotGeo.setAttribute(
-      'color',
-      new THREE.BufferAttribute(new Float32Array(MAX_DOTS * 3), 3).setUsage(THREE.DynamicDrawUsage),
-    );
+    const colors = new THREE.BufferAttribute(new Float32Array(MAX_DOTS * 3), 3);
+    for (let i = 0; i < MAX_DOTS; i++) {
+      const fade = 1 - (i / MAX_DOTS) * 0.5;
+      colors.setXYZ(i, fade, 0.83 * fade, 0.3 * fade);
+    }
+    dotGeo.setAttribute('color', colors);
+    this.path = makePreview();
     this.dots = new THREE.Points(
       dotGeo,
       new THREE.PointsMaterial({
@@ -117,22 +121,25 @@ export class AimIndicator {
     this.dots.visible = false;
   }
 
-  /** Flugbahn-Vorschau setzen. points = [] blendet sie aus. */
-  setPath(points) {
+  showPath(worm, weapon, power, terrain) {
+    if (worm.team.ai) {
+      this.dots.visible = false;
+      return;
+    }
+    const points = this.path(worm, weapon, power, terrain);
+    this.dots.visible = points.length > 0;
+    if (this.lastPoints === points) return;
+    this.lastPoints = points;
     const n = Math.min(points.length, MAX_DOTS);
-    this.dots.visible = n > 0;
+
     if (!n) return;
     const pos = this.dots.geometry.attributes.position;
-    const col = this.dots.geometry.attributes.color;
+
     for (let i = 0; i < n; i++) {
       pos.setXYZ(i, points[i].x, points[i].y, points[i].z);
-      // gelb wie der Kraftbalken, nach hinten etwas dunkler
-      const fade = 1 - (i / MAX_DOTS) * 0.5;
-      col.setXYZ(i, 1 * fade, 0.83 * fade, 0.3 * fade);
     }
     this.dots.geometry.setDrawRange(0, n);
     pos.needsUpdate = true;
-    col.needsUpdate = true;
   }
 
   /**
@@ -153,4 +160,49 @@ export class AimIndicator {
       this.bar.material.color.copy(LOW).lerp(HIGH, power);
     }
   }
+}
+
+// Nur die letzte Kurve behalten. Die Vorschau berücksichtigt wie bisher
+// weder den Wind noch andere Figuren. Die Spiellogik bleibt unabhängig.
+export function makePreview() {
+  let last;
+  return (worm, weapon, power, terrain) => {
+    const { x, y, z } = worm.pos;
+    const { aim, facing } = worm;
+    const { waterLevel } = terrain;
+    const version = terrain.geometry.attributes.position.version;
+    if (
+      last &&
+      last.weapon === weapon &&
+      last.power === power &&
+      last.terrain === terrain &&
+      last.version === version &&
+      last.waterLevel === waterLevel &&
+      last.aim === aim &&
+      last.facing === facing &&
+      last.x === x &&
+      last.y === y &&
+      last.z === z &&
+      last.min === weapon.minSpeed &&
+      last.max === weapon.maxSpeed
+    )
+      return last.points;
+    const points = previewPath(worm, weapon, power, terrain);
+    last = {
+      weapon,
+      power,
+      terrain,
+      version,
+      waterLevel,
+      aim,
+      facing,
+      x,
+      y,
+      z,
+      min: weapon.minSpeed,
+      max: weapon.maxSpeed,
+      points,
+    };
+    return points;
+  };
 }

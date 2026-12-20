@@ -187,11 +187,11 @@ export class Terrain {
     geometry.setAttribute('normal', nor);
     geometry.setAttribute('color', col);
     // Glut als eigenes Vertex-Attribut: ein Wert pro Punkt, den der Shader als Leuchten ausgibt
-    geometry.setAttribute(
-      'heat',
-      new THREE.BufferAttribute(this.heat ?? new Float32Array(count), 1).setUsage(THREE.DynamicDrawUsage),
-    );
+    const heat = new THREE.BufferAttribute(this.heat, 1).setUsage(THREE.DynamicDrawUsage);
+    geometry.setAttribute('heat', heat);
     geometry.setIndex(new THREE.BufferAttribute(indices, 1));
+    // Auch beim ersten vollständigen Upload sind die vorgemerkten Bereiche erledigt.
+    for (const attr of [pos, nor, col, heat]) attr.onUpload(() => attr.clearUpdateRanges());
     return geometry;
   }
 
@@ -270,10 +270,17 @@ export class Terrain {
     this.scorch.fill(0);
     this.heat.fill(0);
     this._hot.clear();
-    this.geometry.attributes.heat.needsUpdate = true;
+    markRange(this.geometry.attributes.heat, 0, this.heat.length - 1);
     this._refresh(0, this.nx, 0, this.nz);
-    this.geometry.computeBoundingSphere();
+    // Krater und abrutschende Hänge senken das Gelände nur bis zum Boden.
+    // Eine Hüllkugel um den gesamten Quader deckt auch spätere Krater ab.
     this.geometry.computeBoundingBox();
+    const box = this.geometry.boundingBox;
+    if (box) {
+      box.min.y = Math.min(box.min.y, this.floorY);
+      this.geometry.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+      this.geometry.boundingSphere.radius += 1e-6; // Rundung an den äußeren Ecken abfangen
+    }
   }
 
   setWaterLevel(y) {
@@ -411,7 +418,7 @@ export class Terrain {
           }
         }
       }
-      this.geometry.attributes.heat.needsUpdate = true;
+      markRange(this.geometry.attributes.heat, j0 * vx + i0, j1 * vx + i1);
       // Steile Kraterwände rutschen nach, danach das Mesh der ganzen betroffenen Region auffrischen
       // (Nachbarn mit, weil ihre Normalen von den geänderten Höhen abhängen)
       const w = radius * 3.2;
@@ -421,8 +428,6 @@ export class Terrain {
       const cj1 = Math.min(nz, Math.ceil((cz + w + halfD) / cell));
       removed += this._collapse(ci0, ci1, cj0, cj1);
       this._refresh(ci0 - 1, ci1 + 1, cj0 - 1, cj1 + 1);
-      this.geometry.computeBoundingSphere();
-      this.geometry.computeBoundingBox();
     }
     return { changed, removed };
   }
@@ -482,14 +487,18 @@ export class Terrain {
   coolDown(dt) {
     if (this._hot.size === 0) return 0;
     const f = Math.pow(0.5, dt / HEAT.halfLife);
+    let first = this.heat.length,
+      last = 0;
     for (const k of this._hot) {
+      first = Math.min(first, k);
+      last = Math.max(last, k);
       const h = this.heat[k] * f;
       if (h < 0.01) {
         this.heat[k] = 0;
         this._hot.delete(k);
       } else this.heat[k] = h;
     }
-    this.geometry.attributes.heat.needsUpdate = true;
+    markRange(this.geometry.attributes.heat, first, last);
     return this._hot.size;
   }
 
@@ -527,9 +536,7 @@ export class Terrain {
         col.setXYZ(k, c.r, c.g, c.b);
       }
     }
-    pos.needsUpdate = true;
-    nor.needsUpdate = true;
-    col.needsUpdate = true;
+    for (const attr of [pos, nor, col]) markRange(attr, j0 * vx + i0, j1 * vx + i1);
   }
 
   /** Vertexfarbe aus Höhe, Steigung und Ruß: Gras, Strand, Fels, Krater. */
@@ -581,4 +588,18 @@ function addHeatGlow(material) {
         totalEmissiveRadiance += glowColor * vHeat * vHeat * uHeatIntensity;`,
       );
   };
+}
+
+// Ein zusammenhängender Upload pro Attribut. Mehrere Änderungen vor dem
+// nächsten Rendern zusammenfassen, auch wenn die Insel gerade unsichtbar ist.
+function markRange(attribute, first, last) {
+  const start = first * attribute.itemSize,
+    end = (last + 1) * attribute.itemSize;
+  const pending = attribute.updateRanges[0];
+  if (pending) {
+    const limit = Math.max(end, pending.start + pending.count);
+    pending.start = Math.min(start, pending.start);
+    pending.count = limit - pending.start;
+  } else attribute.addUpdateRange(start, end - start);
+  attribute.needsUpdate = true;
 }

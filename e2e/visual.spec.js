@@ -20,7 +20,7 @@ const SEED = 4242;
  * @param {{hour: number, camera: number[], look: number[], crater?: number[]}} o
  */
 async function renderFixed(page, o) {
-  await page.evaluate(
+  const png = await page.evaluate(
     ({ hour, camera, look, crater }) => {
       const g = /** @type {any} */ (window).game;
       g.renderer.setAnimationLoop(null); // Spielschleife anhalten
@@ -45,9 +45,13 @@ async function renderFixed(page, o) {
       g.water.update(3, g.camera); // feste Wellenzeit
       g.water.disableReflection();
       g.renderer.render(g.scene, g.camera);
+      // Sofort im selben Frame lesen, bevor der Browser den WebGL-Puffer
+      // verwirft. Der Bildvergleich bleibt unabhängig vom Compositor.
+      return g.renderer.domElement.toDataURL('image/png').split(',')[1];
     },
     { hour: o.hour, camera: o.camera, look: o.look, crater: o.crater ?? null },
   );
+  return Buffer.from(png, 'base64');
 }
 
 test.describe('Bildvergleich', () => {
@@ -66,13 +70,13 @@ test.describe('Bildvergleich', () => {
   test('Insel am Tag', async ({ page }) => {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await renderFixed(page, { hour: 15, camera: [-4, 22, 70], look: [0, 3, 0] });
-    await expect(page.locator('canvas')).toHaveScreenshot('insel-tag.png');
+    const image = await renderFixed(page, { hour: 15, camera: [-4, 22, 70], look: [0, 3, 0] });
+    expect(image).toMatchSnapshot('insel-tag.png', { threshold: 0.02, maxDiffPixelRatio: 0.005 });
     expectNoErrors(errors);
   });
 
   test('Krater mit Glut bei Nacht', async ({ page }) => {
-    await renderFixed(page, { hour: 22, camera: [0, 16, 30], look: [0, 4, 0], crater: [0, 8, 6] });
-    await expect(page.locator('canvas')).toHaveScreenshot('krater-nacht.png');
+    const image = await renderFixed(page, { hour: 22, camera: [0, 16, 30], look: [0, 4, 0], crater: [0, 8, 6] });
+    expect(image).toMatchSnapshot('krater-nacht.png', { threshold: 0.02, maxDiffPixelRatio: 0.005 });
   });
 });

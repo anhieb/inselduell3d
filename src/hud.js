@@ -94,6 +94,7 @@ export class Hud {
   }
 
   setWorms(worms, teams) {
+    this._turnKey = '';
     for (const { el } of this.labels.values()) el.remove();
     this.labels.clear();
     for (const w of worms) {
@@ -114,7 +115,7 @@ export class Hud {
       row.innerHTML = `<span></span><div class="bar"><div></div></div><b></b>`;
       $(row, 'span').textContent = `${t.symbol ?? ''} ${t.name}`.trim();
       this.teamsEl.appendChild(row);
-      return { team: t, score: $(row, 'b'), fill: $(row, '.bar > div') };
+      return { members: worms.filter((w) => w.team === t), score: $(row, 'b'), fill: $(row, '.bar > div') };
     });
   }
 
@@ -125,7 +126,7 @@ export class Hud {
   setTurn(tm, weaponName = '') {
     const w = tm.current;
     if (!w || tm.phase === 'over') {
-      this.turnEl.innerHTML = '';
+      if (this.turnEl.firstChild) this.turnEl.replaceChildren();
       this._turnKey = '';
       return;
     }
@@ -143,13 +144,13 @@ export class Hud {
       fill.style.width = `${f}%`;
       /** @type {HTMLElement} */ ($(this.turnEl, '.wind')).title = `Wind ${tm.wind}`;
     }
-    $(this.turnEl, '.weapon').textContent = weaponName;
-    $(this.turnEl, '.flood').textContent = tm.turnNumber >= tm.rules.suddenDeathTurn ? 'Flut' : '';
+    updateText($(this.turnEl, '.weapon'), weaponName);
+    updateText($(this.turnEl, '.flood'), tm.turnNumber >= tm.rules.suddenDeathTurn ? 'Flut' : '');
     const names = { aim: 'zielt', firing: 'Schuss', retreat: 'Rückzug', settle: '' };
-    $(this.turnEl, '.phase').textContent = names[tm.phase] ?? '';
+    updateText($(this.turnEl, '.phase'), names[tm.phase] ?? '');
     const t = $(this.turnEl, '.time');
     const show = tm.phase === 'aim' || tm.phase === 'retreat';
-    t.textContent = show ? String(Math.ceil(tm.timeLeft)) : '';
+    updateText(t, show ? String(Math.ceil(tm.timeLeft)) : '');
     t.classList.toggle('low', show && tm.timeLeft <= 5);
   }
 
@@ -285,12 +286,9 @@ export class Hud {
     }
 
     if (this.teamBars) {
-      const max = Math.max(
-        1,
-        ...this.teamBars.map((b) => worms.filter((w) => w.team === b.team).reduce((sum, w) => sum + w.maxHp, 0)),
-      );
+      const max = Math.max(1, ...this.teamBars.map((b) => b.members.reduce((sum, w) => sum + w.maxHp, 0)));
       for (const b of this.teamBars) {
-        const total = worms.filter((w) => w.team === b.team && w.alive).reduce((a, w) => a + w.hp, 0);
+        const total = b.members.reduce((a, w) => a + (w.alive ? w.hp : 0), 0);
         if (b.score.textContent === String(total)) continue;
         b.score.textContent = String(total);
         b.fill.style.width = `${(100 * total) / max}%`;
@@ -302,4 +300,8 @@ export class Hud {
       if (this._msgTimer <= 0) this.msgEl.textContent = '';
     }
   }
+}
+
+function updateText(el, value) {
+  if (el.textContent !== value) el.textContent = value;
 }
