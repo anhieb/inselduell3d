@@ -429,3 +429,15 @@ body .lil-gui.lil-root {
     font-size: 11px;
   }
 }
+
+#menu .seg[data-key='theme'] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#menu .seg[data-key='theme'] button {
+  padding: clamp(4px, 0.75vh, 9px) 2px;
+  font-size: 13px;
+}
+#menu [data-value='Zufall'] {
+  grid-column: 1/-1;
+}

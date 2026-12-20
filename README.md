@@ -108,7 +108,7 @@ in Zielrichtung.
 | `src/dom.js` | Hilfsfunktion für HTML-Elemente mit klarer Fehlermeldung |
 | `src/homing.js` / `src/teleport.js` | Zielsuchende Rakete (Lenkung, Vorausberechnung) / Teleporter |
 | `src/barrels.js` / `src/barrel-view.js` | Explosive Fässer: Auslösen, Kettenreaktion / Darstellung |
-| `src/themes.js` | Gelände-Themen (Wiese, Wüste, Winter) als Daten |
+| `src/themes.js` | Geländeprofile, Farben und reproduzierbare Inselwahl |
 | `src/touch.js` | Bildschirmknöpfe für Handy und Tablet |
 | `src/slowmo.js` | Zeitlupe bei tödlichen Treffern |
 | `src/teams.js` | Teams je Modus und Anzahl (2–4), Farben und Zeichen, Kontrastberechnung nach WCAG |
@@ -219,3 +219,18 @@ Stereoposition und Tonhöhe dem Flugzeug. Die Pause dämpft die Umgebung,
 ein ausgeblendeter Tab setzt den Audiokontext aus.
 Die neuen Klänge entstehen in Web Audio. Die Chorbombe verwendet weiterhin
 die lokale Datei `halleluja.wav`.
+
+## 1.14 – Landschaften und Kartenvielfalt
+
+Unter **Insel** stehen Wiese, Wüste, Winter, Tropen, Vulkan und Felsen zur Wahl.
+Die Wiese bleibt unverändert. Die übrigen Karten kombinieren eigene Höhenprofile
+und Buchten mit Dünen und Kakteen, verschneiten Tannen, Palmen, Basaltsäulen
+oder Felsplateaus. Wasserfarbe, Brandung und Windklang passen zur Umgebung.
+
+**Zufall** wählt die Landschaft aus dem Startwert der Insel. Ein Neustart behält
+die Karte, mit **N** wird neu ausgewürfelt. Ein fester URL-Startwert wie
+`?seed=4242` hält auch die Zufallsauswahl konstant.
+
+Die Dekoration in `src/biomes.js` nutzt Instanzen und einen eigenen Zufallsstrom.
+Sie bietet keine Deckung und wird nach Einschlägen an das Gelände angepasst.
+Über **Inseldekoration** lässt sie sich abschalten.

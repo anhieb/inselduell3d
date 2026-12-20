@@ -32,7 +32,8 @@ import { createSettingsPanel } from './settings-panel.js';
 import { loadMenuSettings, saveMenuSettings } from './prefs.js';
 import { createControls } from './controls.js';
 import { buildTeams, assignDifficulty } from './teams.js';
-import { themeFor } from './themes.js';
+import { biomes } from './biomes.js';
+import { resolveTheme } from './themes.js';
 import { createTouchControls, touchEnabled } from './touch.js';
 import { SlowMotion, lethalNear } from './slowmo.js';
 import { expectedBlastDamage } from './ai.js';
@@ -63,6 +64,7 @@ const terrain = new Terrain({ seed: 7 });
 const syncMeadow = installMeadow(terrain);
 const updateIslands = archipelago(scene);
 const stillHorizon = window.matchMedia('(prefers-reduced-motion: reduce)');
+const syncBiomes = biomes(scene, terrain);
 const syncPlants = planting(scene, terrain);
 scene.add(terrain.mesh);
 const env = new Environment(scene);
@@ -301,24 +303,26 @@ function showMainMenu() {
 }
 
 // ------------------------------------------------------------- Spielstart
+let activeTheme = 'Wiese';
 function startGame(newIsland) {
   sound.stopChoir();
   const seed = newIsland ? (FIXED_SEED ?? 1 + Math.floor(Math.random() * 9998)) : terrain.seed;
   const teams = buildTeams(params.mode, params.teams);
   assignDifficulty(teams, params.difficulty, params.aiLevels); // Stärke je KI-Team (Startmenü)
+  activeTheme = resolveTheme(params.theme, seed);
   world.start({
     seed,
     teams,
     wormsPerTeam: params.wormsPerTeam,
     maxHp: params.maxHp,
-    theme: params.theme,
+    theme: activeTheme,
     turnTime: params.turnTime,
     suddenDeathTurn: params.suddenDeathTurn,
   });
   handleWorldEvents(); // z. B. altes Geschoss aus der Szene nehmen
   water.coast.reset();
   fx.reset();
-  water.setTheme(themeFor(params.theme));
+  water.setTheme(terrain.theme);
   syncWater();
   hud.setFuse(null);
   slowmo.reset();
@@ -643,7 +647,7 @@ function frame(timestamp) {
     const shot = launcher.shot;
     sound.scene?.update(
       menu.screen,
-      menu.screen === 'start' ? menu.settings.theme : params.theme,
+      menu.screen === 'start' ? resolveTheme(menu.settings.theme, terrain.seed) : activeTheme,
       world.tm.wind,
       world.tm.rules.windMax,
       shot?.weapon.fireSound === 'airstrike' ? shot : null,
@@ -682,6 +686,7 @@ function frame(timestamp) {
     Math.min(1, env.sun.intensity / 3.4),
   );
   syncMeadow(params.meadow);
+  syncBiomes(params.plants);
   syncPlants(params.plants, timer.getElapsed(), world.tm.wind);
   if (params.reflection) water.renderReflection(renderer, scene, camera);
   else water.disableReflection();
