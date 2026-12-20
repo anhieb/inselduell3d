@@ -267,3 +267,22 @@ die Anzahl der Geometrien und Texturen bei wiederholten Neustarts.
 Die Bildtests lesen die Pixel im selben Frame aus dem Canvas. Referenzbilder
 und Toleranzen bleiben gleich. Der Windtest berücksichtigt den Übergang von
 einem Rand des Partikelfeldes zum anderen.
+
+## 1.16 – Grafik und Kameraführung
+
+Beim Auswählen von Luftschlag oder Teleporter bleibt der Bildausschnitt
+erhalten. Erst beim Verschieben der Markierung mit den Pfeiltasten oder
+per Klick folgt die Kamera dem Ziel. Liegt die Markierung außerhalb des
+Bildes, hilft auch die Übersicht mit `3`. Der Kameraabstand bleibt beim
+Schwenken gleich. Flugzeug, Projektile und Einschläge behalten ihre eigenen
+Kamerafahrten. Die Drehung des Hauptmenüs endet beim Spielstart.
+
+Die Option „Bodendetails“ steuert die Oberflächen aller sechs Landschaften.
+Dünen zeigen Windrillen, Felsen Gesteinsschichten und Schnee kühle Farbtöne.
+An der Küste treffen nasser Sand und bewegte Schaumkanten aufeinander.
+Die Einstellung „Himmel und Inseln“ ergänzt bei Tageslicht wärmere
+Sonnenflächen und kühlere Schatten. Namensschilder haben einen dunklen
+Hintergrund mit einem Streifen in Teamfarbe.
+
+Die Messung aus 1.15 ergab erneut 160 Zeichenaufrufe und 435.119 Dreiecke.
+Der zusätzliche Rechenaufwand der Shader ist in diesen Zahlen nicht enthalten.

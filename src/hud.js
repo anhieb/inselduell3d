@@ -13,6 +13,8 @@ const STYLE = `
   #hud-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; font-family: system-ui, sans-serif; }
   .wlabel { position: absolute; transform: translate(-50%, -100%); text-align: center; white-space: nowrap;
             font-size: calc(12px * var(--ui, 1)); font-weight: 600; color: var(--c); text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+  .wlabel .name { color: #fff; background: rgba(8,31,49,.86); padding: 1px 5px;
+                  border-left: 3px solid var(--c); border-radius: 4px; text-shadow: none; }
   .wlabel .hp { display: inline-block; margin-top: 1px; padding: 0 5px; border-radius: 4px; color: #fff;
                 background: var(--c); color: var(--fg, #fff); text-shadow: none; font-size: calc(11px * var(--ui, 1)); }
   .wlabel .arrow { display: none; font-size: calc(16px * var(--ui, 1)); color: #ffd36b; animation: bob 0.8s ease-in-out infinite alternate; }

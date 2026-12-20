@@ -39,14 +39,14 @@ export function makePilot(body, pivot, team, name) {
   const cap = model(head, 'Kappe und Brillenrahmen', (oval) => {
     oval(0xffaf92, 0, 0, 0, 0.395, 0.362, 0.355);
     oval(ink, 0, 0.196, -0.03, 0.421, 0.205, 0.39);
-    oval(color, 0, 0.235, -0.03, 0.412, 0.192, 0.382);
-    oval(cream, 0, 0.26, -0.026, 0.061, 0.17, 0.383);
+    oval(color, 0, 0.245, -0.03, 0.421, 0.209, 0.382);
+    oval(cream, 0, 0.277, -0.026, 0.073, 0.181, 0.388);
     oval(ink, 0, 0.217, 0.289, 0.39, 0.042, 0.18);
     oval(color, 0, 0.242, 0.293, 0.386, 0.034, 0.18);
     for (const side of [-1, 1]) {
       const x = side * 0.174;
       oval(ink, side * 0.387, 0.012, -0.056, 0.073, 0.14, 0.13);
-      oval(color, side * 0.433, 0.01, -0.05, 0.048, 0.095, 0.095);
+      oval(color, side * 0.433, 0.01, -0.05, 0.054, 0.112, 0.107);
       oval(ink, x, 0.049, 0.294, 0.193, 0.181, 0.092);
       oval(gold, x, 0.049, 0.316, 0.172, 0.158, 0.084);
       oval(0xed796b, side * 0.238, -0.12, 0.245, 0.068, 0.035, 0.038);
@@ -66,8 +66,8 @@ export function makePilot(body, pivot, team, name) {
   });
   const pupils = model(eyes, 'Blick', (oval) => {
     for (const s of [-1, 1]) {
-      oval(0x12162c, s * 0.174, 0, 0.41, 0.068, 0.091, 0.028);
-      oval(0xffffff, s * 0.174 - 0.019, 0.034, 0.438, 0.023, 0.025, 0.009);
+      oval(0x12162c, s * 0.174, 0, 0.41, 0.075, 0.097, 0.028);
+      oval(0xffffff, s * 0.174 - 0.019, 0.034, 0.438, 0.028, 0.03, 0.009);
     }
   });
   const smile = new T.Mesh(
@@ -87,12 +87,12 @@ export function makePilot(body, pivot, team, name) {
   head.add(smile);
   const mouth = model(head, 'Staunen', (oval) => oval(0x441e30, 0, -0.165, 0.324, 0.057, 0.073, 0.025));
   const scarf = model(body, 'Halstuch', (oval) => {
-    oval(color, 0.15, 1.135, 0, 0.302, 0.109, 0.302);
+    oval(color, 0.15, 1.135, 0, 0.323, 0.133, 0.323);
     oval(ink, 0.15, 1.058, 0, 0.269, 0.035, 0.262);
     oval(color, -0.11, 1.138, 0, 0.106, 0.099, 0.098);
   });
   const ribbon = model(body, 'Schalenden', (oval) => {
-    oval(color, -0.21, 0.025, 0, 0.26, 0.067, 0.039, -0.14);
+    oval(color, -0.21, 0.025, 0, 0.29, 0.084, 0.039, -0.14);
     oval(color, -0.147, -0.088, 0, 0.19, 0.05, 0.039, 0.41);
   });
   ribbon.position.set(-0.101, 1.126, 0);

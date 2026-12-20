@@ -140,3 +140,21 @@ test('Vorschau-Kraft: beim Laden die aktuelle, danach die zuletzt benutzte', () 
   assert.ok(Math.abs(s.launcher.previewPower(s.shooter) - 0.3) < 1e-9, 'letzte Kraft vergessen');
   assert.equal(s.launcher.previewPower(s.enemy), 0.5, 'anderer Wurm hat eigene Kraft');
 });
+
+test('Vorgabe und bewusste Zielwahl bleiben bei Waffen- und Zugwechsel getrennt', () => {
+  const { launcher, shooter, terrain } = setup();
+  launcher.ensureTarget(shooter, terrain);
+  assert.equal(launcher.targetAdjusted, false);
+  for (const reset of [
+    () => launcher.choose('bazooka', shooter.team),
+    () => launcher.cycleWeapon(shooter.team),
+    () => launcher.select('bazooka', shooter.team),
+  ]) {
+    launcher.setTarget(3, terrain);
+    assert.equal(launcher.ensureTarget(shooter, terrain), 3);
+    assert.equal(launcher.targetAdjusted, true);
+    reset();
+    assert.equal(launcher.targetAdjusted, false);
+    assert.equal(launcher.targetX, null);
+  }
+});

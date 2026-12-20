@@ -83,9 +83,11 @@ export function biomes(scene, terrain) {
             0,
             0,
             0.24 + c * 0.39,
-            0.18 + c * 0.32,
+            0.14 + c * 0.39,
             0.4,
             c < 0.5 ? terrain.theme.palette.rock : terrain.theme.palette.sand,
+            yaw,
+            (c - 0.5) * 0.84,
           );
         continue;
       }
@@ -94,7 +96,16 @@ export function biomes(scene, terrain) {
           const lean = c > 0.5 ? 0.54 : -0.54;
           piece(stem, lean / 2, 1.56, 0.19, 3.8, 0.19, 0x966134, 0, -lean / 3.8);
           for (let j = 0; j < 8; j++)
-            piece(leaf, lean, 3.39, 1, j % 2 ? 0.54 : 1, 1, j % 2 ? 0x80bc38 : 0x238344, yaw + (j * Math.PI) / 4);
+            piece(
+              leaf,
+              lean,
+              3.39,
+              0.87 + c * 0.25,
+              j % 2 ? 0.54 : 1,
+              0.84 + c * 0.35,
+              j % 2 ? 0x80bc38 : 0x238344,
+              yaw + (j * Math.PI) / 4,
+            );
           piece(stone, lean, 3.24, 0.32, 0.3, 0.3, 0x835022);
           break;
         }
@@ -106,7 +117,7 @@ export function biomes(scene, terrain) {
           piece(stem, 0, 0.45, 0.19, 1.6, 0.19, 0x58443a);
           for (let j = 0; j < 3; j++) {
             const r = 1.28 - j * 0.26;
-            piece(tip, 0, 1.57 + j * 0.86, r, 2, r, 0x19564c);
+            piece(tip, 0, 1.57 + j * 0.86, r, 2, r, j === 0 ? 0x143e42 : 0x236457);
             piece(tip, 0, 1.86 + j * 0.86, r * 0.92, 1.83, r * 0.92, 0xf6fdff);
           }
           break;

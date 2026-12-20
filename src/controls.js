@@ -191,7 +191,8 @@ export function createControls(ctx) {
       // Luftschlag gewählt: Pfeiltasten bewegen die Zielmarkierung statt des Wurms
       w.moveDir = 0;
       const x = launcher.ensureTarget(w, terrain);
-      launcher.setTarget(x + input.axis(LEFT, RIGHT) * TARGET_SPEED * dt, terrain);
+      const axis = input.axis(LEFT, RIGHT);
+      if (axis) launcher.setTarget(x + axis * TARGET_SPEED * dt, terrain);
     } else {
       w.moveDir = tm.canMove && !launcher.charging ? input.axis(LEFT, RIGHT) : 0;
       if (tm.canFire) w.aim = THREE.MathUtils.clamp(w.aim + input.axis(DOWN, UP) * AIM.speed * dt, AIM.min, AIM.max);

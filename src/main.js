@@ -202,7 +202,7 @@ function applyAccessibility() {
 applyAccessibility();
 
 function applyEnvironment() {
-  env.setHour(params.hour);
+  env.setHour(params.hour, params.panorama);
   water.setLighting(env.state);
   fx.lightLevel = env.state.lightLevel;
   windFx.setLightLevel(env.state.lightLevel);
@@ -361,11 +361,12 @@ function weaponLabel(weapon, team) {
 }
 
 function focusPoint() {
-  // Luftschlag gewählt: die Kamera folgt der Zielmarkierung (sonst läge sie oft außerhalb des Bildes)
+  // Erst eine bewusste Zielbewegung löst die Verfolgung der Markierung aus.
   if (
     world.active &&
     world.tm?.canFire &&
     launcher.weapon.aim === 'target' &&
+    launcher.targetAdjusted &&
     launcher.targetX !== null &&
     !launcher.shot
   ) {

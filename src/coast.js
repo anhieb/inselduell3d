@@ -53,10 +53,15 @@ export const coastColor = /* glsl */ `
      foam=1.-smoothstep(.03,front+.16,depth);
      float lace=abs(depth-.52-.12*drift-.13*sin(uTime*2.+q.x));
      foam+=.39*(1.-smoothstep(.012,.13,lace))*smoothstep(-.8,1.3,drift);
+     // Eine zweite gebrochene Schaumkante wandert über die Sandbank zum Ufer.
+     float swell=depth*4.3+uTime*1.55+.58*drift+.4*sin(q.x*.64);
+     float breaker=smoothstep(.76,.99,sin(swell))*smoothstep(.35,.8,depth)*(1.-smoothstep(.9,2.4,depth));
+     foam+=breaker*(.18+.09*drift);
      float threads=abs(sin(q.x*3.1+sin(q.y*3.+uTime))+cos(q.y*3.7+.44*uTime));
      float caustic=(1.-smoothstep(.02,.23,threads))*shallow;
      vec3 lagoon=uShallow*vec3(.73,1.46,1.24)*illumination;
-     col=mix(col,lagoon,.64*shallow*(1.-fres));
+     lagoon*=mix(vec3(1.32,1.16,.94),vec3(.69,.94,1.12),smoothstep(.32,3.8,depth));
+     col=mix(col,lagoon,.71*shallow*(1.-fres));
      col+=caustic*.059*uLightColor;
      alpha=mix(alpha,.58+.33*fres,shallow);
    }
