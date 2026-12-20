@@ -242,6 +242,10 @@ export class Launcher {
   fire(shooter) {
     if (!this.charging || this.shot) return;
     const weapon = this.weapon;
+    if (ammoLeft(shooter.team, weapon.id) <= 0) {
+      this.stopCharge();
+      return;
+    }
     const power = this.power;
     this.stopCharge();
     if (!weapon.instant) this._lastPower.set(shooter, power); // nur echte Kraft merken (Vorschau)

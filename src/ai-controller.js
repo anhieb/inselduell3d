@@ -69,9 +69,12 @@ export class AiController {
     const { worms, terrain, wind, crates = [], mines = [], barrels = [] } = ctx;
     const { difficulty = 'mittel' } = opts;
     const walk = (DIFFICULTY[difficulty] ?? DIFFICULTY.mittel).walk;
-    const weapons = WEAPON_ORDER.filter((id) => WEAPONS[id].aiUse !== false && ammoLeft(worm.team, id) > 0).map(
-      (id) => WEAPONS[id],
-    );
+    const weapons = WEAPON_ORDER.filter(
+      (id) =>
+        (id !== 'choir' || (worm.team.turnsPlayed ?? 0) >= 4) &&
+        WEAPONS[id].aiUse !== false &&
+        ammoLeft(worm.team, id) > 0,
+    ).map((id) => WEAPONS[id]);
     // spread: Die KI bewertet Schüsse mit ihrer eigenen Streuung (wer ungenau zielt, meidet knappe Schüsse)
     const spread = spreadFor(difficulty);
     const base = { worms, terrain, wind, weapons, spread, barrels, mines, aimMin: this.aim.min, aimMax: this.aim.max };

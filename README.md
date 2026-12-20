@@ -39,7 +39,7 @@ Schlägt ein Test fehl, liegen Screenshot und Ablaufprotokoll in `test-results/`
 | `↑` `↓` (oder `W` `S`) | Zielwinkel ändern |
 | Leertaste halten / loslassen | Kraft aufladen / feuern (bei voller Kraft automatisch) |
 | `Tab` | nächste Waffe |
-| `B` / Rechtsklick | Waffenmenü, dann `1`–`6` oder Klick |
+| `B` / Rechtsklick | Waffenmenü, Pfeiltasten + Enter, `1`–`9` oder Klick. Esc bricht ab |
 | Ninja-Seil | `Leertaste` einhaken/loslassen, `←` `→` schwingen, `↑` `↓` Seil einziehen/ausfahren |
 | Luftschlag | `←` `→` oder Mausklick = Ziel setzen, `Leertaste` = anfordern (einmal pro Team, Nachschub aus Kisten möglich) |
 | `Enter` / `Backspace` | Sprung nach vorne / Salto rückwärts |
@@ -76,7 +76,7 @@ in Zielrichtung.
 | `src/projectile.js` | Bazooka-Rakete mit eigener Ballistik (Schwerkraft + Wind), Treffer auf Würmer |
 | `src/grenade.js` | Granate: Abprallen an der Geländenormale, Rollen, Zünder, kein Wind |
 | `src/weapons.js` | Waffenwerte und je Waffe: echtes Geschoss erzeugen / Flug vorausberechnen |
-| `src/sound.js` | Alle Klänge per Web Audio API erzeugt (keine Audiodateien) |
+| `src/sound.js` | Web Audio API mit synthetischen Effekten und lokalem Chorsample |
 | `src/worm.js` | Wurm-Logik: Laufen, Springen, Fallen, Hangneigung, Schaden, Rückstoß, Ertrinken, Startplätze |
 | `src/worm-view.js` | Wurm-Darstellung: 3D-Modell und Animation (liest nur den Zustand aus worm.js) |
 | `src/physics.js` | Physikalische Konstanten (Schwerkraft, Teilschritt) an einer Stelle |
@@ -182,3 +182,9 @@ Im Startmenü gelten beide Einstellungen für alle Teams. Für kurze Partien bie
 Die KI bewertet die erwartete Wirkung jeder Waffe. In den ersten beiden eigenen Zügen spart sie den Luftschlag bevorzugt auf. Ein klar besserer Treffer darf eine Waffenwiederholung rechtfertigen. Die letzte Angriffswaffe wird pro Team gespeichert und bei einer neuen Partie zurückgesetzt. Luftschläge verursachen für alle Teams bis zu 15 direkte Schadenspunkte pro Bombe.
 
 Zum Vergleich der Waffenwahl dient `npm run balance -- --games 24 --seed 1`. Die Simulation misst Züge, keine Spielminuten.
+
+## 1.10.1 – Chorbombe und Waffenwahl
+
+Mit B oder Rechtsklick öffnet sich die Auswahl. Die Pfeiltasten überspringen gesperrte Waffen. Enter bestätigt, Esc schließt ohne Wechsel. Die Rundenzeit läuft weiter. Unten rechts stehen die aktuelle Waffe und die verbleibende Munition.
+
+Mit B und 9 wählst du die Chorbombe. Halte die Leertaste für die Wurfstärke und lass sie zum Werfen los. Der Wurf ist windunabhängig. An Land haftet die Bombe und der Chor setzt ein. Nach drei Spielsekunden explodiert sie. Im Wasser versinkt sie. Jedes Team hat eine pro Partie. Die KI kann sie ab ihrem vierten Zug wählen. Das Chorsample liegt in `public/halleluja.wav`.

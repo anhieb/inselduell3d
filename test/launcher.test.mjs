@@ -101,7 +101,7 @@ test('Waffenwechsel und Granate: Abpraller werden gemeldet, Explosion nach dem Z
   // Nach dem Schuss ist die Waffe für diese Runde gesperrt, in der nächsten Runde wieder frei
   assert.equal(s.launcher.cycleWeapon().id, 'grenade', 'Waffe nach dem Schuss nicht gesperrt');
   s.launcher.select('grenade', s.shooter.team);
-  for (const id of ['homing', 'shotgun', 'dynamite', 'airstrike', 'rope', 'teleport', 'bazooka'])
+  for (const id of ['homing', 'shotgun', 'dynamite', 'airstrike', 'rope', 'teleport', 'choir', 'bazooka'])
     assert.equal(s.launcher.cycleWeapon().id, id);
 });
 

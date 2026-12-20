@@ -9,7 +9,7 @@ test('Waffenmenü: B öffnet, Zahl wählt; Schrotflinte schießt zweimal, dann R
 
   await page.keyboard.press('KeyB');
   await expect(page.locator('#weapons')).toBeVisible();
-  await expect(page.locator('#weapons button')).toHaveCount(8);
+  await expect(page.locator('#weapons button')).toHaveCount(9);
   await page.keyboard.press('Digit4');
   await expect(page.locator('#weapons')).toBeHidden();
   expect(await page.evaluate(() => game.launcher.weaponId)).toBe('shotgun');
@@ -118,5 +118,37 @@ test('Wasser-Spiegelung läuft ohne Fehler (auf Software-Grafik erzwungen)', asy
   await startFromMenu(page);
   await page.waitForFunction(() => game.water.material.uniforms.uReflect.value === 1);
   expect(await page.evaluate(() => !!game.water.material.uniforms.uReflection.value)).toBe(true);
+  expectNoErrors(errors);
+});
+
+test('Chorbombe mit Pfeilen auswählen, mit Enter bestätigen und werfen', async ({ page }) => {
+  const errors = await openGame(page);
+  await startFromMenu(page, { worms: 1 });
+  await freezeTurnTimer(page);
+  const key = (code) => page.keyboard.press(code);
+  await key('b');
+  await key('ArrowRight');
+  await key('ArrowDown');
+  // Im Test ist Dynamit (Platz 5) leer. Der Fokus springt weiter auf Platz 8.
+  await expect(page.locator('[data-weapon="teleport"]')).toBeFocused();
+  await key('Escape');
+  await expect(page.locator('#equipped')).toContainText('Bazooka');
+  await key('b');
+  await key('ArrowDown');
+  await key('ArrowDown');
+  await key('ArrowRight');
+  await key('ArrowRight');
+  await expect(page.locator('[data-weapon="choir"]')).toBeFocused();
+  await key('Enter');
+  await expect(page.locator('#equipped')).toContainText('Chorbombe');
+  await page.waitForFunction(() => game.sound.choirBuffer && game.active.onGround);
+  await page.evaluate(() => {
+    game.active.aim = 0.65;
+  });
+  await key('Space');
+  await page.waitForFunction(() => game.launcher.shot?.timeLeft !== undefined);
+  expect(await page.evaluate(() => !!game.sound.voice)).toBe(true);
+  await expect(page.locator('#equipped strong')).toHaveText('0×');
+  await page.waitForFunction(() => !game.launcher.shot);
   expectNoErrors(errors);
 });

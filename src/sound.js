@@ -1,8 +1,4 @@
-// ---------------------------------------------------------------------------
-// Sound: alle Effekte werden zur Laufzeit mit der Web Audio API erzeugt
-// (Oszillatoren, Rauschen, Filter, Lautstärke-Hüllkurven). Keine Audiodateien,
-// keine Lizenzfragen, und jeder Klang lässt sich im Code nachvollziehen.
-//
+// Web Audio mit synthetischen Effekten und lokalem Chorsample.
 // Browser erlauben Audio erst nach einer Nutzeraktion. Deshalb wird der
 // AudioContext beim ersten Tastendruck/Klick erzeugt (unlock()).
 // ---------------------------------------------------------------------------
@@ -11,6 +7,10 @@ export class Sound {
   constructor() {
     /** @type {AudioContext | null} */
     this.ctx = null;
+    /** @type {AudioBuffer|null} */
+    this.choirBuffer = null;
+    /** @type {AudioBufferSourceNode|null} */
+    this.voice = null;
     /** @type {GainNode | null} */
     this.master = null;
     this.volume = 0.6;
@@ -30,6 +30,15 @@ export class Sound {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     this.ctx = new AC();
+    fetch(import.meta.env.BASE_URL + 'halleluja.wav')
+      .then((r) => r.arrayBuffer())
+      .then((bytes) => this.ac.decodeAudioData(bytes))
+      .then((buffer) => {
+        this.choirBuffer = buffer;
+      })
+      .catch(() => {
+        /* Ersatzklang bei fehlender Datei */
+      });
     this.master = this.ctx.createGain();
     this.master.gain.value = this.muted ? 0 : this.volume;
     // Kompressor gegen Übersteuern, wenn mehrere Explosionen gleichzeitig laufen
@@ -54,6 +63,28 @@ export class Sound {
     return this.muted;
   }
 
+  stopChoir() {
+    this.voice?.stop();
+    this.voice = null;
+  }
+  choir() {
+    if (!this.ready) return;
+    if (!this.choirBuffer) {
+      this.tick();
+      return;
+    }
+    this.stopChoir();
+    const source = this.ac.createBufferSource();
+    source.buffer = this.choirBuffer;
+    const gain = this.ac.createGain();
+    gain.gain.value = 0.65;
+    source.connect(gain).connect(this.out);
+    this.voice = source;
+    source.onended = () => {
+      if (this.voice === source) this.voice = null;
+    };
+    source.start();
+  }
   get ready() {
     return !!this.ctx && this.ctx.state === 'running';
   }

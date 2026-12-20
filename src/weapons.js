@@ -1,3 +1,4 @@
+import { ChoirBomb, simulateChoir, CHOIR_FUSE } from './choir.js';
 import { Projectile, simulateShot } from './projectile.js';
 import { Grenade, simulateGrenade, GRENADE } from './grenade.js';
 import { PHYSICS } from './physics.js';
@@ -78,6 +79,23 @@ export const WEAPONS = {
     fuse: GRENADE.fuse,
     create: (start, vel) => new Grenade(start, vel),
     simulate: (start, vel, terrain) => simulateGrenade(start, vel, terrain),
+  },
+  choir: {
+    id: 'choir',
+    name: 'Chorbombe',
+    fireSound: 'throw',
+    radius: 5.25,
+    damage: 58,
+    minSpeed: 6,
+    maxSpeed: 30,
+    usesWind: false,
+    aim: 'angle',
+    ammo: 1,
+    fuse: CHOIR_FUSE,
+    info: 'Haftet am Boden, explodiert nach 3 s',
+    icon: '<ellipse cx="16" cy="5" rx="8" ry="3" fill="none" stroke="#ffd457" stroke-width="2"/><circle cx="16" cy="20" r="10" fill="#5254aa" stroke="#ffd457" stroke-width="1.5"/><path d="M17 22V14L22 16" stroke="#fff1ae" stroke-width="2" fill="none"/><ellipse cx="14" cy="23" rx="4" ry="3" fill="#fff1ae"/>',
+    create: (start, vel) => new ChoirBomb(start, vel),
+    simulate: (start, vel, terrain) => simulateChoir(start, vel, terrain),
   },
   shotgun: {
     id: 'shotgun',
@@ -163,7 +181,17 @@ export const WEAPONS = {
   },
 };
 
-export const WEAPON_ORDER = ['bazooka', 'grenade', 'homing', 'shotgun', 'dynamite', 'airstrike', 'rope', 'teleport'];
+export const WEAPON_ORDER = [
+  'bazooka',
+  'grenade',
+  'homing',
+  'shotgun',
+  'dynamite',
+  'airstrike',
+  'rope',
+  'teleport',
+  'choir',
+];
 
 /** Wie viele Schuss hat ein Team noch von dieser Waffe? (team.ammo wird pro Spiel gesetzt) */
 export function ammoLeft(team, weaponId) {
