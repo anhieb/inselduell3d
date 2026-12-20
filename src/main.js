@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { Terrain } from './terrain.js';
 import { Water } from './water.js';
 import { Environment } from './environment.js';
+import { Practice } from './practice.js';
 import { CameraRig } from './camera.js';
 import { CAMERA_STYLES, aspectDistance } from './camera-framing.js';
 import { Effects } from './effects.js';
@@ -233,18 +234,27 @@ Object.assign(
     teams: params.teams,
     theme: params.theme,
     difficulty: params.difficulty,
+    turnTime: params.turnTime,
     wormsPerTeam: params.wormsPerTeam,
     maxHp: params.maxHp,
     suddenDeathTurn: params.suddenDeathTurn,
     aiLevels: params.aiLevels,
   }),
 );
+/** @type {Practice|null} */
+let practice = null;
+const coach = document.createElement('aside');
+coach.id = 'coach';
+coach.hidden = true;
+coach.setAttribute('role', 'status');
+document.body.appendChild(coach);
 const menu = new Menu({
   settings: {
     mode: params.mode,
     teams: params.teams,
     theme: params.theme,
     difficulty: params.difficulty,
+    turnTime: params.turnTime,
     wormsPerTeam: params.wormsPerTeam,
     maxHp: params.maxHp,
     suddenDeathTurn: params.suddenDeathTurn,
@@ -253,7 +263,14 @@ const menu = new Menu({
   notice: settingsReport.warnings.length
     ? `settings.json: ${settingsReport.warnings.length} Wert(e) ignoriert – Details in der Konsole (F12)`
     : '',
+  onPractice(guided) {
+    practice = new Practice(guided);
+    rig.controls.autoRotate = false;
+    startGame(true);
+    resume();
+  },
   onStart(settings) {
+    practice = null;
     Object.assign(params, settings);
     saveMenuSettings(settings);
     panel.refresh();
@@ -273,6 +290,12 @@ const menu = new Menu({
   onMainMenu: () => showMainMenu(),
 });
 
+hud.overEl.addEventListener('click', (e) => {
+  if (!(e.target instanceof HTMLButtonElement) || menu.open || world.tm.phase !== 'over') return;
+  if (e.target.dataset.action === 'main') showMainMenu();
+  else startGame(e.target.dataset.action === 'island');
+});
+
 function pause() {
   if (state.paused) return;
   state.paused = true;
@@ -280,6 +303,7 @@ function pause() {
   input.held.clear();
   sound.stopChoir();
   weaponMenu.close();
+  coach.hidden = true;
   menu.showPause();
 }
 
@@ -291,6 +315,9 @@ function resume() {
 
 /** Hauptmenü: Insel im Hintergrund, Kamera dreht sich langsam, Spiel steht. */
 function showMainMenu() {
+  hud.gameOver(undefined);
+  practice = null;
+  coach.hidden = true;
   state.paused = true;
   launcher.stopCharge();
   rig.track(null);
@@ -306,18 +333,28 @@ let activeTheme = 'Wiese';
 function startGame(newIsland) {
   sound.stopChoir();
   const seed = newIsland ? (FIXED_SEED ?? 1 + Math.floor(Math.random() * 9998)) : terrain.seed;
-  const teams = buildTeams(params.mode, params.teams);
+  const teams = practice ? buildTeams('Zu zweit', 2) : buildTeams(params.mode, params.teams);
+  if (practice) {
+    teams[0].name = 'Training';
+    teams[1].name = 'Ziel';
+    teams[1].names = ['Ziel'];
+  }
   assignDifficulty(teams, params.difficulty, params.aiLevels); // Stärke je KI-Team (Startmenü)
-  activeTheme = resolveTheme(params.theme, seed);
+  activeTheme = resolveTheme(practice ? menu.settings.theme : params.theme, seed);
   world.start({
     seed,
     teams,
-    wormsPerTeam: params.wormsPerTeam,
-    maxHp: params.maxHp,
+    ...(practice ? { mines: 0, barrels: 0, crates: false } : {}),
+    wormsPerTeam: practice ? 1 : params.wormsPerTeam,
+    maxHp: practice ? 150 : params.maxHp,
     theme: activeTheme,
     turnTime: params.turnTime,
     suddenDeathTurn: params.suddenDeathTurn,
   });
+  if (practice) {
+    hud.message('', 0);
+    practice.prepare(world);
+  }
   handleWorldEvents(); // z. B. altes Geschoss aus der Szene nehmen
   water.coast.reset();
   fx.reset();
@@ -391,6 +428,7 @@ function handleWorldEvents() {
     switch (e.type) {
       case 'fire': {
         const w = e.shot.weapon;
+        practice?.fired(w.id);
         const shooter = world.active && state.views.get(world.active);
         shooter?.motion.fire(w.id);
         scene.add(e.shot.mesh);
@@ -467,6 +505,7 @@ function handleWorldEvents() {
       case 'turnStart': {
         weaponMenu.close();
         rig.track(focusPoint);
+        if (practice) break;
         sound.turn();
         slowmo.reset(); // jede Runde darf es wieder eine Zeitlupe geben
         const wind = e.wind === 0 ? 'windstill' : `Wind ${e.wind > 0 ? '→' : '←'} ${Math.abs(e.wind).toFixed(1)}`;
@@ -482,6 +521,7 @@ function handleWorldEvents() {
         }
         break;
       case 'over':
+        if (practice) break;
         for (const [w, view] of state.views) view.won = w.alive && w.team === e.winner;
         aimIndicator.hide();
         targetMarker.hide();
@@ -522,7 +562,19 @@ const controls = createControls({
   menu,
   weaponMenu,
   params,
-  actions: { pause, startGame, detonate: (p, r, d) => world.detonate(p, r, d), focusPoint, weaponLabel },
+  actions: {
+    resetPractice: () => {
+      if (practice) {
+        practice.weapon = launcher.weaponId;
+        startGame(false);
+      }
+    },
+    pause,
+    startGame,
+    detonate: (p, r, d) => world.detonate(p, r, d),
+    focusPoint,
+    weaponLabel,
+  },
 });
 const input = new Input(renderer.domElement, {
   onFirstInteraction: () => sound.unlock(), // Browser erlauben Audio erst nach einer Nutzeraktion
@@ -561,6 +613,21 @@ function simulate(dt) {
   // Die nächste Runde wartet, solange Kamera oder Explosion noch etwas zeigen
   world.holdTurn = rig.mode === 'follow' || rig.mode === 'impact' || fx.isBusy();
   world.advance(dt, handleWorldEvents);
+  if (practice) {
+    if (world.tm.phase === 'over' || world.tm.turnNumber > 1) {
+      practice.finish(world);
+      startGame(false);
+    }
+    if (world.active) practice.observe(world.active.aim, launcher.weaponId);
+    const title = practice.guided
+      ? practice.step === 3
+        ? 'Tutorial geschafft · Freies Training'
+        : 'Tutorial'
+      : 'Training';
+    const text = title + ' — ' + practice.hint(launcher.weaponId, launcher.charging);
+    if (coach.textContent !== text) coach.textContent = text;
+    coach.hidden = false;
+  }
   updateViews(dt);
 }
 

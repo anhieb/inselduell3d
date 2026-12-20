@@ -9,7 +9,7 @@
 // Gegner durch denselben Schuss zählen trotzdem nur als ein Treffer.
 // ---------------------------------------------------------------------------
 
-/** @typedef {{name: string, color: string, symbol?: string}} Team */
+/** @typedef {{name: string, color: string, symbol?: string, ai?: boolean}} Team */
 /** @typedef {{name: string, team: Team}} StatWorm */
 
 function emptyTeam() {

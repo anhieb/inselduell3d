@@ -28,7 +28,7 @@
   "weapons": {
     "_info": "radius = Kratergröße; damage = Schaden im Zentrum; minSpeed/maxSpeed = Abschussgeschwindigkeit bei minimaler/voller Kraft; fuse = Zünder der Granate in Sekunden",
     "bazooka": { "radius": 4.5, "damage": 50, "minSpeed": 8, "maxSpeed": 40 },
-    "grenade": { "radius": 4, "damage": 45, "minSpeed": 6, "maxSpeed": 30, "fuse": 3 },
+    "grenade": { "radius": 4, "damage": 47, "minSpeed": 6, "maxSpeed": 30, "fuse": 3 },
     "shotgun": { "_info": "damage = Schaden bei direktem Treffer (Explosionsformel), range = Reichweite des Strahls", "damage": 36, "range": 45 },
     "dynamite": { "_info": "ammo = Stangen pro Team und Spiel", "radius": 6, "damage": 65, "ammo": 1 },
     "airstrike": { "_info": "radius/damage pro Bombe; ammo = Luftschläge pro Team und Spiel; bombs = Bomben pro Luftschlag", "radius": 2.6, "damage": 15, "ammo": 1, "bombs": 5 }

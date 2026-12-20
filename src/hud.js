@@ -132,7 +132,7 @@ export class Hud {
       this._turnKey = '';
       return;
     }
-    const key = `${tm.turnNumber}`;
+    const key = `${tm.turnNumber}-${tm.wind}-${w.team.name}-${w.name}`;
     if (key !== this._turnKey) {
       this._turnKey = key;
       this.turnEl.innerHTML = `<span class="who"></span><span class="phase"></span><span class="time"></span>
@@ -152,7 +152,8 @@ export class Hud {
     updateText($(this.turnEl, '.phase'), names[tm.phase] ?? '');
     const t = $(this.turnEl, '.time');
     const show = tm.phase === 'aim' || tm.phase === 'retreat';
-    updateText(t, show ? String(Math.ceil(tm.timeLeft)) : '');
+    updateText(t, show ? (Number.isFinite(tm.timeLeft) ? String(Math.ceil(tm.timeLeft)) : '∞') : '');
+    t.classList.toggle('unlimited', !Number.isFinite(tm.timeLeft));
     t.classList.toggle('low', show && tm.timeLeft <= 5);
   }
 
@@ -170,7 +171,12 @@ export class Hud {
     title.textContent = winner ? `Team ${winner.name} gewinnt!` : 'Unentschieden';
     if (winner) title.style.color = winner.color;
     const result = document.createElement('section');
-    result.append(title);
+    const banner = document.createElement('div');
+    banner.className = 'outcome';
+    const humans = summary?.teams.filter((t) => !t.team.ai) ?? [];
+    banner.textContent =
+      winner && humans.length === 1 ? (winner === humans[0].team ? 'Sieg' : 'Niederlage') : 'Endstand';
+    result.append(banner, title);
     this.overEl.append(result);
     if (summary) {
       const [table, best] = this._statsElements(summary, weaponName);
@@ -181,7 +187,19 @@ export class Hud {
     }
     const hint = document.createElement('small');
     hint.textContent = 'N: neue Insel · Esc: Menü';
-    result.append(hint);
+    const buttons = document.createElement('div');
+    buttons.className = 'result-actions';
+    for (const [label, action] of [
+      ['Revanche', 'restart'],
+      ['Neue Insel', 'island'],
+      ['Hauptmenü', 'main'],
+    ]) {
+      const button = document.createElement('button');
+      button.textContent = label;
+      button.dataset.action = action;
+      buttons.append(button);
+    }
+    result.append(buttons, hint);
   }
 
   /** Tabelle mit der Statistik je Team und der beste Wurm (nur textContent, kein HTML aus Daten). */
@@ -189,7 +207,16 @@ export class Hud {
     const table = document.createElement('table');
     table.className = 'stats';
     const head = table.createTHead().insertRow();
-    for (const h of ['Team', 'Schaden', 'Erlitten', 'Ausgeschaltet', 'Treffer', 'Lieblingswaffe']) {
+    for (const h of [
+      'Team',
+      'Schaden',
+      'Erlitten',
+      'Ausgeschaltet',
+      'Treffer',
+      'Lieblingswaffe',
+      'Eigenschaden',
+      'Schaden / Schuss',
+    ]) {
       const th = document.createElement('th');
       th.textContent = h;
       head.appendChild(th);
@@ -204,6 +231,8 @@ export class Hud {
         String(t.kills),
         t.shots ? `${t.hits}/${t.shots} (${t.accuracy} %)` : '–',
         t.favorite ? weaponName(t.favorite) : '–',
+        String(t.selfDamage),
+        t.shots ? (t.damageDealt / t.shots).toFixed(1).replace('.', ',') : '–',
       ];
       cells.forEach((text, k) => {
         const td = row.insertCell();
@@ -214,8 +243,8 @@ export class Hud {
     const best = document.createElement('div');
     best.className = 'best';
     best.textContent = summary.best
-      ? `Bester Wurm: ${summary.best.worm.name} (${summary.best.damage} Schaden) · ${summary.turns} Runden`
-      : `${summary.turns} Runden`;
+      ? `Bester Wurm: ${summary.best.worm.name} (${summary.best.damage} Schaden) · ${summary.turns} ${summary.turns === 1 ? 'Runde' : 'Runden'}`
+      : `${summary.turns} ${summary.turns === 1 ? 'Runde' : 'Runden'}`;
     return [table, best];
   }
 

@@ -38,6 +38,7 @@ export class Menu {
    * @param {import('./prefs.js').MenuSettings} o.settings Startwerte
    * @param {string} [o.notice] Hinweis im Startmenü (z.B. Probleme mit settings.json)
    * @param {(settings) => void} o.onStart    "Spiel starten"
+   * @param {(guided:boolean) => void} o.onPractice
    * @param {() => void} o.onResume           "Weiter"
    * @param {() => void} o.onRestart          "Neu starten" (gleiche Insel)
    * @param {() => void} o.onNewIsland        "Neue Insel"
@@ -162,9 +163,11 @@ export class Menu {
         <div class="row"><div class="label">KI-Stärke</div><div class="seg" data-key="difficulty"></div></div>
         <div class="ai-levels"></div>
         <div class="row"><div class="label">LP pro Wurm</div><div class="seg" data-key="maxHp"></div></div>
+        <div class="row"><div class="label">Zugzeit (s)</div><div class="seg" data-key="turnTime"></div></div>
         <div class="row"><div class="label">Flut ab Zug</div><div class="seg" data-key="suddenDeathTurn"></div></div>
         <div class="row"><div class="label">Würmer pro Team</div><div class="seg" data-key="wormsPerTeam"></div></div>
-        </div><div class="actions"><button class="primary" data-act="start">Spiel starten</button></div>
+        </div><div class="actions"><button class="primary" data-act="start">Spiel starten</button>
+        <div class="practice-actions"><button data-act="tutorial">Tutorial</button><button data-act="training">Freies Training</button></div></div>
         <div class="hint">Tab · Einstellung wechseln &nbsp; ← → · Auswählen &nbsp; Enter · Start</div>
       </div>`;
     if (this.o.notice) {
@@ -174,7 +177,7 @@ export class Menu {
     }
     // Individuelle Startwerte aus settings.json bleiben ebenfalls auswählbar.
     const options = { ...MENU_OPTIONS };
-    for (const key of ['maxHp', 'suddenDeathTurn']) {
+    for (const key of ['turnTime', 'maxHp', 'suddenDeathTurn']) {
       const initial = this.o.settings[key];
       if (initial !== undefined && !options[key].includes(initial)) options[key] = [...options[key], initial];
     }
@@ -223,6 +226,12 @@ export class Menu {
       if (button instanceof HTMLButtonElement) button.disabled = noAi;
     }
     $(this.el, '.options').scrollTop = scroll;
+    for (const action of ['tutorial', 'training']) {
+      $(this.el, '[data-act="' + action + '"]').addEventListener('click', () => {
+        this.hide();
+        this.o.onPractice(action === 'tutorial');
+      });
+    }
     $(this.el, '[data-act="start"]').addEventListener('click', () => this._start());
   }
 

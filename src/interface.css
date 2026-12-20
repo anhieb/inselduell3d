@@ -441,3 +441,77 @@ body .lil-gui.lil-root {
 #menu [data-value='Zufall'] {
   grid-column: 1/-1;
 }
+
+#menu .practice-actions,
+#over .result-actions {
+  display: flex;
+  gap: 8px;
+}
+#menu .practice-actions button {
+  flex: 1;
+  color: #98f1df;
+}
+#turn .time.unlimited:after {
+  content: none;
+}
+#coach {
+  position: fixed;
+  bottom: clamp(112px, 16vh, 160px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90vw;
+  box-sizing: border-box;
+  text-align: center;
+  font: 600 clamp(13px, 1.55vw, 16px)/1.4 system-ui;
+  color: #f6fcff;
+  padding: 10px 16px;
+  background: #092239f5;
+  border-left: 4px solid #78e7d3;
+  border-radius: 10px;
+  pointer-events: none;
+  z-index: 4;
+}
+#over .outcome {
+  font: 800 16px system-ui;
+  color: #89efdc;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+#over .result-actions {
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+#over .result-actions button {
+  background: #143c54;
+  border: 1px solid #ffffff45;
+  color: white;
+  padding: 10px 16px;
+  font: 700 15px system-ui;
+  cursor: pointer;
+  border-radius: 9px;
+}
+#over .result-actions button:first-child {
+  background: #ffcf56;
+  color: #102637;
+}
+#over .result-actions button:is(:hover, :focus-visible) {
+  outline: 2px solid #8aebd9;
+}
+body #over {
+  pointer-events: auto;
+}
+@media (min-width: 851px) and (max-height: 650px) {
+  #menu .setup .row {
+    padding: 2px 0;
+  }
+  #menu .setup .seg button {
+    padding: 4px 2px;
+  }
+  #menu .setup .options {
+    padding: 3px 4px;
+    margin-bottom: 6px;
+  }
+}

@@ -286,3 +286,29 @@ Hintergrund mit einem Streifen in Teamfarbe.
 
 Die Messung aus 1.15 ergab erneut 160 Zeichenaufrufe und 435.119 Dreiecke.
 Der zusätzliche Rechenaufwand der Shader ist in diesen Zahlen nicht enthalten.
+
+## 1.17 – Spielerlebnis und Bedienkomfort
+
+Im Hauptmenü stehen unter „Spiel starten“ zwei Übungsmodi bereit.
+Beide verwenden die ausgewählte Landschaft und verändern die gespeicherten
+Partieeinstellungen nicht.
+
+- **Tutorial** führt durch drei Aufgaben. Mit ↑ oder ↓ den Winkel ändern,
+  mit B und 2 die Granate wählen und mit der Leertaste aufladen und werfen.
+  Nach dem Wurf geht es direkt ins freie Training.
+- **Freies Training** bietet alle neun Waffen, unbegrenzte Munition und
+  unbegrenzte Zielzeit. Ein Ziel mit 150 LP steht auf einer windstillen Insel
+  ohne Minen, Fässer oder Kisten. Nach jedem Zug zeigt das Spiel den
+  verursachten Gegnerschaden und stellt Gelände und Figuren wieder her.
+  Die Waffe bleibt ausgewählt. R setzt den Versuch zurück, N erzeugt eine
+  neue Insel und Esc öffnet die Pause mit dem Weg zurück ins Hauptmenü.
+- **Zugzeit** lässt sich vor der Partie auf 30, 45, 60 oder 90 Sekunden
+  einstellen. Der Standard bleibt bei 45 Sekunden. Ein abweichender
+  Startwert aus settings.json erscheint als zusätzliche Auswahl.
+- **Endstand** zeigt bei einer Einzelpartie Sieg oder Niederlage sowie
+  je Team den Eigenschaden und den durchschnittlichen Gegnerschaden pro
+  Schuss. Der Wert umfasst auch Folgeschäden, die das Spiel dem Team
+  zurechnet. Über Revanche, Neue Insel oder Hauptmenü geht es weiter.
+- **Balance** erhöht den maximalen Granatenschaden von 45 auf 47.
+  Hat die KI mehr Luftschläge als zu Beginn, setzt sie den Vorrat
+  eher ein. Die Zurückhaltung in den ersten zwei Zügen bleibt erhalten.
