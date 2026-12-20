@@ -3,6 +3,18 @@
 // AudioContext beim ersten Tastendruck/Klick erzeugt (unlock()).
 // ---------------------------------------------------------------------------
 
+import { Soundscape } from './soundscape.js';
+
+const audioKey = 'inselduell3d-audio';
+export function mixLevels(input) {
+  const levels = { music: 0.4, ambient: 0.5, effects: 1 };
+  for (const key of Object.keys(levels)) {
+    const value = input?.[key];
+    if (Number.isFinite(value) && value >= 0 && value <= 1) levels[key] = value;
+  }
+  return levels;
+}
+
 export class Sound {
   constructor() {
     /** @type {AudioContext | null} */
@@ -14,6 +26,14 @@ export class Sound {
     /** @type {GainNode | null} */
     this.master = null;
     this.volume = 0.6;
+    this.mix = mixLevels(null);
+    try {
+      this.mix = mixLevels(JSON.parse(localStorage.getItem(audioKey) ?? 'null'));
+    } catch {
+      /* Speicher gesperrt */
+    }
+    /** @type {Soundscape|null} */
+    this.scene = null;
     this.muted = false;
     /** @type {AudioBuffer | null} */
     this._noise = null;
@@ -30,6 +50,10 @@ export class Sound {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     this.ctx = new AC();
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) void this.ac.suspend();
+      else void this.ac.resume();
+    });
     fetch(import.meta.env.BASE_URL + 'halleluja.wav')
       .then((r) => r.arrayBuffer())
       .then((bytes) => this.ac.decodeAudioData(bytes))
@@ -45,11 +69,25 @@ export class Sound {
     const comp = this.ctx.createDynamicsCompressor();
     this.master.connect(comp).connect(this.ctx.destination);
 
-    // 2 Sekunden weißes Rauschen als Grundmaterial für Explosion, Zischen, Wasser
-    const len = this.ctx.sampleRate * 2;
+    // 6 Sekunden weißes Rauschen als Grundmaterial für Explosion, Zischen, Wasser
+    const len = this.ctx.sampleRate * 6;
     this._noise = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
     const data = this._noise.getChannelData(0);
     for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    this.scene = new Soundscape(this.ctx, this._noise, this.master);
+    for (const key of ['music', 'ambient', 'effects']) this.scene[key].gain.value = this.mix[key];
+  }
+
+  setMix(key, value) {
+    if (!Object.hasOwn(this.mix, key) || !Number.isFinite(value)) return;
+    const level = Math.min(1, Math.max(0, value));
+    this.mix[key] = level;
+    if (this.scene) this.scene[key].gain.setTargetAtTime(level, this.ac.currentTime, 0.02);
+    try {
+      localStorage.setItem(audioKey, JSON.stringify(this.mix));
+    } catch {
+      /* Sitzung ohne Speicher */
+    }
   }
 
   setVolume(v) {
@@ -96,7 +134,7 @@ export class Sound {
 
   /** Ausgang (Lautstärke). Gleiche Bedingung wie bei ac. */
   get out() {
-    return /** @type {GainNode} */ (this.master);
+    return /** @type {GainNode} */ (this.scene?.effects);
   }
 
   // -------------------------------------------------------------- Bausteine
@@ -142,7 +180,10 @@ export class Sound {
     const g = this.ac.createGain();
     this._env(g, t, 0.01, 1.2 * size, dur);
     src.connect(lp).connect(g).connect(this.out);
-    this._tone('sine', 110, 30, t, 0.6, 1.0 * size);
+    const pitch = 0.93 + Math.random() * 0.14;
+    this._tone('sine', 118 * pitch, 34, t, 0.55, 0.92 * size);
+    this._tone('triangle', 190 * pitch, 49, t + 0.035, 0.35 + 0.18 * size, 0.34 * size);
+    this._tone('sine', 78, 35, t + 0.12, 0.65, 0.28 * size);
   }
 
   /** Bazooka-Abschuss: kurzes, aufsteigendes Zischen. */
@@ -161,26 +202,11 @@ export class Sound {
     this._tone('triangle', 90, 60, t, 0.15, 0.4);
   }
 
-  /** Luftschlag: Brummen eines vorbeifliegenden Propellerflugzeugs (lauter werdend, dann leiser). */
-  airstrike() {
-    if (!this.ready) return;
-    const t = this.ac.currentTime;
-    const dur = 3.2;
-    const o = this.ac.createOscillator();
-    o.type = 'sawtooth';
-    o.frequency.setValueAtTime(70, t);
-    o.frequency.linearRampToValueAtTime(88, t + dur * 0.5);
-    o.frequency.linearRampToValueAtTime(62, t + dur); // Doppler-Effekt: tiefer beim Wegfliegen
-    const lp = this.ac.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.value = 420;
-    const g = this.ac.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.35, t + dur * 0.5);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(lp).connect(g).connect(this.out);
-    o.start(t);
-    o.stop(t + dur + 0.05);
+  land(drop) {
+    if (!this.ready || drop < 0.35) return;
+    const strength = Math.min(1, drop / 5);
+    this._tone('sine', 148, 57, this.ac.currentTime, 0.14, 0.09 + 0.2 * strength);
+    this._tone('triangle', 420, 120, this.ac.currentTime, 0.06, 0.04 + 0.07 * strength);
   }
 
   /** Kiste aufgesammelt: zwei kurze, aufsteigende Töne. */
@@ -268,7 +294,7 @@ export class Sound {
     const t = this.ac.currentTime;
     const o = this.ac.createOscillator();
     o.type = 'sawtooth';
-    o.frequency.setValueAtTime(260, t);
+    o.frequency.setValueAtTime(230 + Math.random() * 55, t);
     o.frequency.exponentialRampToValueAtTime(110, t + 0.25);
     const lp = this.ac.createBiquadFilter();
     lp.type = 'lowpass';
@@ -282,7 +308,8 @@ export class Sound {
 
   jump() {
     if (!this.ready) return;
-    this._tone('sine', 320, 640, this.ac.currentTime, 0.12, 0.2);
+    this._tone('sine', 260, 610, this.ac.currentTime, 0.17, 0.19);
+    this._tone('triangle', 410, 820, this.ac.currentTime + 0.035, 0.11, 0.06);
   }
 
   /** Neue Runde: zwei kurze Töne. */

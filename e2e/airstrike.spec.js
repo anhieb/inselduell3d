@@ -33,7 +33,9 @@ test('Luftschlag: im Waffenmenü wählen, Ziel setzen, anfordern - Bomben treffe
   const hp0 = await totalHp(page);
   await page.keyboard.press('Space');
   await page.waitForFunction(() => game.launcher.shot?.weapon.id === 'airstrike');
+  await page.waitForFunction(() => !!game.sound.scene?.engine);
   await page.waitForFunction(() => !game.launcher.shot);
+  expect(await page.evaluate(() => game.sound.scene.engine)).toBeNull();
   expect(await totalHp(page)).toBeLessThan(hp0);
   expect(await page.evaluate(() => game.worms.find((w) => !w.team.ai).team.ammo.airstrike)).toBe(0);
   expectNoErrors(errors);
