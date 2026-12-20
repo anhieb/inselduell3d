@@ -111,10 +111,10 @@ export class Hud {
       const row = document.createElement('div');
       row.className = 't';
       row.style.setProperty('--c', t.color);
-      row.innerHTML = `<span></span><div class="bar"><div></div></div>`;
+      row.innerHTML = `<span></span><div class="bar"><div></div></div><b></b>`;
       $(row, 'span').textContent = `${t.symbol ?? ''} ${t.name}`.trim();
       this.teamsEl.appendChild(row);
-      return { team: t, fill: $(row, '.bar > div') };
+      return { team: t, score: $(row, 'b'), fill: $(row, '.bar > div') };
     });
   }
 
@@ -133,11 +133,12 @@ export class Hud {
     if (key !== this._turnKey) {
       this._turnKey = key;
       this.turnEl.innerHTML = `<span class="who"></span><span class="phase"></span><span class="time"></span>
-        <span class="weapon"></span><span class="flood"></span><span class="wind">Wind <span class="windbar"><span class="windfill"></span></span></span>`;
+        <span class="weapon"></span><span class="flood"></span><span class="wind">Wind <b></b><span class="windbar"><span class="windfill"></span></span></span>`;
       this.turnEl.style.setProperty('--c', w.team.color);
       $(this.turnEl, '.who').textContent = `${w.team.symbol ?? ''} ${w.name} (${w.team.name})`.trim();
       const fill = /** @type {HTMLElement} */ ($(this.turnEl, '.windfill'));
-      const f = Math.min(1, Math.abs(tm.wind) / tm.rules.windMax) * 50;
+      const f = Math.min(1, Math.abs(tm.wind) / (tm.rules.windMax || 1)) * 50;
+      $(this.turnEl, '.wind b').textContent = tm.wind === 0 ? '0' : (tm.wind < 0 ? '← ' : '→ ') + Math.abs(tm.wind);
       fill.style.left = tm.wind < 0 ? `${50 - f}%` : '50%';
       fill.style.width = `${f}%`;
       /** @type {HTMLElement} */ ($(this.turnEl, '.wind')).title = `Wind ${tm.wind}`;
@@ -165,11 +166,19 @@ export class Hud {
     const title = document.createElement('div');
     title.textContent = winner ? `Team ${winner.name} gewinnt!` : 'Unentschieden';
     if (winner) title.style.color = winner.color;
-    this.overEl.append(title);
-    if (summary) this.overEl.append(...this._statsElements(summary, weaponName));
+    const result = document.createElement('section');
+    result.append(title);
+    this.overEl.append(result);
+    if (summary) {
+      const [table, best] = this._statsElements(summary, weaponName);
+      const scores = document.createElement('div');
+      scores.className = 'scores';
+      scores.append(table);
+      result.append(scores, best);
+    }
     const hint = document.createElement('small');
     hint.textContent = 'N: neue Insel · Esc: Menü';
-    this.overEl.append(hint);
+    result.append(hint);
   }
 
   /** Tabelle mit der Statistik je Team und der beste Wurm (nur textContent, kein HTML aus Daten). */
@@ -282,6 +291,8 @@ export class Hud {
       );
       for (const b of this.teamBars) {
         const total = worms.filter((w) => w.team === b.team && w.alive).reduce((a, w) => a + w.hp, 0);
+        if (b.score.textContent === String(total)) continue;
+        b.score.textContent = String(total);
         b.fill.style.width = `${(100 * total) / max}%`;
       }
     }

@@ -196,3 +196,11 @@ Die Schrittwelle richtet sich nach dem zurückgelegten Weg. Die Figuren strecken
 In der Nähe einer Explosion ducken sich die Figuren. Bei null Lebenspunkten lassen sie vor dem Ausscheiden den Kopf hängen. Überlebende des Siegerteams jubeln. Die Systemeinstellung für reduzierte Bewegung unterdrückt unter anderem Jubelsprünge und Rückstoß.
 
 `src/motion.js` berechnet die Posen pro Figur aus dem Spielzustand und der verstrichenen Spielzeit. Die Animationen verändern weder Trefferbereiche noch Flugbahnen.
+
+## Oberfläche ab Version 1.12
+
+Im Hauptmenü wechselt **Tab** zwischen den Knöpfen. **← / →** ändern die Auswahl innerhalb
+einer Zeile, die **Leertaste** wählt den fokussierten Wert und **Enter** startet die Partie.
+Auf kleinen Bildschirmen lassen sich die Einstellungen unabhängig vom Startknopf scrollen.
+Die Zahlen neben den Teams zeigen die verbleibenden Lebenspunkte aller lebenden Würmer des Teams.
+Der Windpfeil zeigt die Windrichtung. **Esc** öffnet die Pause mit der vollständigen Steuerung.

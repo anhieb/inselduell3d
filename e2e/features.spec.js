@@ -236,3 +236,23 @@ test('Partielänge: Lebenspunkte und Flut gelten für beide Teams und bleiben ge
   await expect(button('suddenDeathTurn', 30)).toHaveAttribute('aria-pressed', 'true');
   expectNoErrors(errors);
 });
+
+test('Schmales Fenster: Pfeilauswahl, Startknopf und freie Sicht auf Teamwerte', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 690 });
+  const errors = await openGame(page);
+  await page.keyboard.press('Tab');
+  const mode = page.locator('[data-key="mode"] button');
+  await expect(mode.first()).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(mode.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-key="difficulty"] button').first()).toBeDisabled();
+  await page.locator('[data-key="teams"] [data-value="4"]').click();
+  await expect(page.locator('[data-act="start"]')).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#teams b')).toHaveText(['300', '300', '300', '300']);
+  const teams = await page.locator('#teams').boundingBox();
+  const settings = await page.locator('.lil-gui.lil-root').boundingBox();
+  expect(teams.x + teams.width).toBeLessThanOrEqual(settings.x);
+  await expect(page.locator('#turn .wind b')).not.toBeEmpty();
+  expectNoErrors(errors);
+});
