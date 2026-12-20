@@ -3,7 +3,7 @@ import { applyProfile, PROFILES } from './quality.js';
 import GUI from 'lil-gui';
 import { DIFFICULTY } from './ai.js';
 import { MODES, MAX_TEAMS } from './teams.js';
-import { THEME_NAMES } from './themes.js';
+import { THEME_OPTIONS } from './themes.js';
 
 // ---------------------------------------------------------------------------
 // Einstellungsleiste oben rechts (lil-gui).
@@ -36,7 +36,7 @@ export function createSettingsPanel(params, on) {
     .name('Modus')
     .onChange(() => on.startGame(false));
   gui
-    .add(params, 'theme', THEME_NAMES)
+    .add(params, 'theme', THEME_OPTIONS)
     .name('Insel')
     .onChange(() => on.startGame(true));
   gui
@@ -71,7 +71,7 @@ export function createSettingsPanel(params, on) {
     }
   });
   gui.add(params, 'meadow').name('Wiese · Bodendetails');
-  gui.add(params, 'plants').name('Wiese · Bewuchs');
+  gui.add(params, 'plants').name('Inseldekoration');
   gui.add(params, 'panorama').name('Himmel und Inseln');
   gui.add(params, 'pilots').name('Fliegerfiguren');
   gui.add(params, 'coast').name('Brandung und Flachwasser');

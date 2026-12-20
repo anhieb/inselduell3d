@@ -35,6 +35,9 @@ export function menuMusic(rate = 22050) {
 }
 
 const climates = {
+  Tropen: { surf: 0.19, air: 660, birds: true },
+  Vulkan: { surf: 0.078, air: 330, birds: false },
+  Felsen: { surf: 0.18, air: 890, birds: false },
   Wiese: { surf: 0.15, air: 490, birds: true },
   Wüste: { surf: 0.062, air: 1100, birds: false },
   Winter: { surf: 0.095, air: 270, birds: false },

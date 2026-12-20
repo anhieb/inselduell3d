@@ -31,6 +31,26 @@ function smoothstep(a, b, x) {
   return t * t * (3 - 2 * t);
 }
 
+// Höhenprofil vor Küstenabfall und Abflachung der Spiellinie.
+function relief(profile, h, x, z, phase) {
+  switch (profile) {
+    case 'dunes':
+      return h + 1.55 * Math.sin(0.245 * x + 0.17 * z + phase);
+    case 'snow':
+      return h + 2.3 * Math.pow(Math.cos(0.105 * x + phase), 6);
+    case 'lagoon':
+      return h - 3.6 * Math.exp(-(((x + 9 * Math.sin(phase)) / 12) ** 2)) + 1.35 * Math.cos(0.14 * x + phase);
+    case 'caldera': {
+      const radius = Math.hypot(x - 6 * Math.cos(phase), z + 4);
+      return h + 5.4 * Math.exp(-(((radius - 17) / 7) ** 2)) - 3 * Math.exp(-((radius / 10) ** 2));
+    }
+    case 'mesa':
+      return h + 1.85 * Math.tanh(3 * Math.sin(0.16 * x + phase + 0.04 * z));
+    default:
+      return h;
+  }
+}
+
 /** Hash für Rauschen pro Gitterpunkt, liefert Werte in 0..1. */
 function hash2(i, j) {
   let h = (Math.imul(i, 374761393) + Math.imul(j, 668265263)) | 0;
@@ -178,7 +198,7 @@ export class Terrain {
   /** Erzeugt ein neues Level. Gleicher Seed ergibt immer dasselbe Gelände. */
   /**
    * Thema setzen (Farben und Form). Wirkt ab dem nächsten generate().
-   * @param {string} name 'Wiese' | 'Wüste' | 'Winter'
+   * @param {string} name Landschaft aus themes.js
    */
   setTheme(name) {
     this.theme = themeFor(name);
@@ -212,6 +232,7 @@ export class Terrain {
         // 2) Variation in Z, damit das Gelände wirklich dreidimensional wirkt
         h += (n2(x * 0.18, z * 0.35) - 0.5) * 2.4;
 
+        h = relief(this.theme.shape.profile, h, x, z, waves[0].phase);
         // 2b) "Bühne": vor der Spiellinie (z > 0, Kameraseite) flacht das Gelände zu einer
         //     Wiese ab, dahinter (z < 0) steigt es leicht an. So verdecken keine Vordergrund-
         //     Hügel die Würmer, und der Hintergrund bekommt Tiefe.
@@ -227,7 +248,18 @@ export class Terrain {
         //    der unter Wasser verschwindet.
         const ax = Math.abs(x);
         const az = Math.abs(z);
-        const shoulder = Math.max(smoothstep(halfW - 32, halfW - 14, ax), smoothstep(7, halfD - 3, az));
+        // Buchten und abgerundete Enden außerhalb der Spiellinie. Die Wiese
+        // behält ihr bisheriges Profil und alle Karten ihren tiefen Außenrand.
+        let coastZ = az;
+        if (this.theme.shape.profile !== 'meadow') {
+          const frequency = this.theme.shape.profile === 'mesa' ? 0.24 : 0.13;
+          const bays =
+            2.3 +
+            1.6 * Math.sin(x * frequency + waves[1].phase + Math.sign(z)) +
+            1.1 * Math.cos(0.32 * x + waves[2].phase);
+          coastZ += smoothstep(2, 11, az) * (bays + 4 * smoothstep(halfW - 40, halfW - 14, ax));
+        }
+        const shoulder = Math.max(smoothstep(halfW - 32, halfW - 14, ax), smoothstep(7, halfD - 3, coastZ));
         h = h * (1 - shoulder) + -1.5 * shoulder;
         const drop = Math.max(smoothstep(halfW - 14, halfW - 0.5, ax), smoothstep(halfD - 3, halfD - 0.5, az));
         h = h * (1 - drop) + this.floorY * drop;

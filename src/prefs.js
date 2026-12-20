@@ -8,7 +8,7 @@
 // ---------------------------------------------------------------------------
 
 import { MODES, MAX_TEAMS } from './teams.js';
-import { THEME_NAMES } from './themes.js';
+import { THEME_OPTIONS } from './themes.js';
 
 export const MENU_KEY = 'inselduell3d-menu';
 
@@ -16,7 +16,7 @@ export const MENU_KEY = 'inselduell3d-menu';
 export const MENU_OPTIONS = {
   mode: MODES,
   teams: Array.from({ length: MAX_TEAMS - 1 }, (_, i) => i + 2),
-  theme: THEME_NAMES,
+  theme: THEME_OPTIONS,
   difficulty: ['leicht', 'mittel', 'schwer'],
   maxHp: [100, 150, 200],
   suddenDeathTurn: [12, 20, 30],
