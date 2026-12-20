@@ -1,3 +1,4 @@
+import { Motion, throwable } from './motion.js';
 import { handModel } from './gear.js';
 import { WEAPON_ORDER } from './weapons.js';
 import * as THREE from 'three';
@@ -33,10 +34,10 @@ export class WormView {
   /** @param {import('./worm.js').Worm} worm */
   constructor(worm) {
     this.worm = worm;
-    this._walkPhase = 0;
+    this.motion = new Motion(worm);
     this._time = Math.random() * 10;
     this._lean = 0;
-    this._lastX = worm.pos.x;
+
     /** @type {string | null} gewählte Waffe; wird von main.js gesetzt (nur der aktive Wurm zielt) */
     this.weapon = null;
     const parts = this._createMesh(worm.team.color);
@@ -50,7 +51,7 @@ export class WormView {
     this.pilot = makePilot(parts.body, parts.pivot, worm.team, worm.name);
     this.detailed = true;
     this.hit = 0;
-    this.kick = 0;
+
     this.charge = 0;
     this.won = false;
     this.threat = false;
@@ -136,21 +137,23 @@ export class WormView {
     this.mesh.position.copy(w.pos);
     this._body.rotation.y = w.facing > 0 ? 0 : Math.PI;
 
-    // Laufanimation nur, wenn sich der Wurm wirklich bewegt hat (nicht an einer Wand)
-    const moved = Math.abs(w.pos.x - this._lastX) > 1e-4;
-    this._lastX = w.pos.x;
-    const walking = w.walking && moved;
-    if (walking) this._walkPhase += dt * 9;
-
-    // Inchworm-Welle beim Laufen, leichtes Atmen im Stand
-    for (const m of this._segments) {
-      const { base, u } = m.userData;
-      m.position.copy(base);
-      if (walking) m.position.y += Math.max(0, Math.sin(this._walkPhase - u * 5)) * 0.09 * (1 - u);
+    const m = this.motion;
+    m.update(w, dt, this.won, this.reduce);
+    const walking = m.walking;
+    this.hit = Math.max(0, this.hit - dt * 2.7);
+    const breath = this.reduce ? 0 : Math.sin(this._time * 2.6) * 0.022;
+    const lift = m.lift + breath - 0.085 * this.hit;
+    this._body.position.y = 0.23 * m.cheer;
+    for (const segment of this._segments) {
+      const { base, u } = segment.userData;
+      const wave = Math.sin(m.phase - u * 5);
+      segment.position.copy(base);
+      segment.position.y += Math.max(0, wave) * m.stride * 0.128 * (1 - u) + lift * u * u;
+      segment.position.x += 0.088 * m.stride * (1 - u) * Math.cos(m.phase - u * 5) + m.bend * u * u;
     }
-    this._head.position.y = HEAD_Y + Math.sin(this._time * 2.2) * 0.02;
-    this._head.rotation.z = walking ? Math.sin(this._walkPhase) * 0.08 : 0;
-
+    this._head.position.y = HEAD_Y + lift;
+    this._head.position.x = 0.15 + m.bend;
+    this._head.rotation.z = m.walk * 0.09 - 0.32 * m.defeat + 0.12 * m.kick;
     // Neigung (Drehung um z): am Boden senkrecht zum Hang (abgeschwächt),
     // in der Luft leicht in Flugrichtung kippen
     const target =
@@ -164,38 +167,40 @@ export class WormView {
     // daher das Vorzeichen mit facing).
     const p = this.pilot;
     this._head.visible = !this.detailed;
-    for (const obj of [p.head, p.scarf, p.ribbon, ...p.hands]) obj.visible = this.detailed;
-    this.hit = Math.max(0, this.hit - dt * 2.7);
-    this.kick = Math.max(0, this.kick - dt * 4.8);
-    const show = !!this.weapon && w.alive && w.onGround && !walking;
-    for (const [id, m] of Object.entries(this._weapons)) m.visible = show && id === this.weapon;
+    p.head.visible = p.scarf.visible = p.ribbon.visible = this.detailed;
+    for (const hand of p.hands) hand.visible = this.detailed;
+    // Beim Rückstoß bleibt die Waffe kurz sichtbar. Ein geworfenes Objekt
+    // existiert ab dem Loslassen nur noch als Projektil.
+    const held = this.weapon ?? (m.kick > 0 ? m.action : null);
+    const show = !!held && w.alive && w.hp > 0 && w.onGround && !walking && !this.won;
+    for (const id of WEAPON_ORDER) this._weapons[id].visible = show && id === held;
     if (show) {
-      // Funkgerät wird aufrecht gehalten, unabhängig vom Zielwinkel
-      const angle =
-        this.weapon === 'airstrike' || this.weapon === 'dynamite' || this.weapon === 'teleport' ? 0.25 : w.aim;
-      this._weaponPivot.rotation.z = angle - w.facing * this._lean;
-      // Waffe vor dem Körper halten (zur Kamera hin). Bei Blick nach links ist die lokale z-Achse gespiegelt.
-      const tube = this.weapon === 'bazooka' || this.weapon === 'homing' || this.weapon === 'shotgun';
-      this._weaponPivot.position.x =
-        WEAPON_PIVOT.x +
-        (this.detailed && tube ? 0.145 * THREE.MathUtils.smoothstep(this._weaponPivot.rotation.z, 0.72, 1.43) : 0);
-      this._weaponPivot.position.z = (this.detailed ? 0.405 : 0.32) * w.facing;
+      const angle = held === 'airstrike' || held === 'teleport' ? 0.25 : held === 'dynamite' ? -0.48 : w.aim;
+      const pivot = this._weaponPivot;
+      pivot.rotation.z = angle - w.facing * this._lean;
+      const tube = held === 'bazooka' || held === 'homing' || held === 'shotgun';
+      const steep = this.detailed && tube ? 0.145 * THREE.MathUtils.smoothstep(pivot.rotation.z, 0.72, 1.43) : 0;
+      const windup = throwable(held) && !this.reduce ? this.charge : 0;
+      pivot.position.set(
+        WEAPON_PIVOT.x + steep - 0.18 * m.kick * Math.cos(angle) - 0.91 * windup,
+        WEAPON_PIVOT.y + 0.32 * windup - 0.18 * m.kick * Math.sin(angle) + lift * 0.5,
+        (this.detailed ? 0.405 : 0.32) * w.facing,
+      );
     }
-    if (this.detailed) {
+    if (this.detailed)
       animatePilot(
         p,
         w,
         this._time,
-        walking ? Math.sin(this._walkPhase) : 0,
-        show ? this.weapon : null,
+        show ? held : null,
         this.charge,
         this.hit,
-        this.reduce ? 0 : this.kick,
         this.won,
         this.threat,
         this.reduce,
+        m,
+        lift,
       );
-    }
   }
 
   dispose() {
