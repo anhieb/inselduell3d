@@ -382,7 +382,7 @@ function handleWorldEvents() {
       case 'fire': {
         const w = e.shot.weapon;
         const shooter = world.active && state.views.get(world.active);
-        if (shooter && ['bazooka', 'homing', 'shotgun'].includes(w.id)) shooter.kick = 1;
+        shooter?.motion.fire(w.id);
         scene.add(e.shot.mesh);
         rig.follow(e.shot.focus ?? e.shot.mesh, w.id); // Luftschlag: Blickpunkt wandert vom Flugzeug zu den Bomben
         sound[w.fireSound ?? 'launch']?.();
@@ -406,6 +406,9 @@ function handleWorldEvents() {
         scene.remove(e.shot.mesh);
         break;
       case 'explosion':
+        for (const [w, view] of state.views) {
+          if (w.alive) view.motion.blast(w.pos.distanceTo(e.point), e.radius);
+        }
         fx.explosion(e.point, e.radius, e.source);
         sound.explosion(e.radius / 4.5);
         rig.shakeAt(e.point, e.radius);

@@ -52,9 +52,9 @@ test('Reaktionen und Modellwechsel verändern die Spielfigur im Kern nicht', () 
   assert.equal(JSON.stringify(w), before);
   v.dispose();
 });
-test('Für alle acht Ausrüstungsplätze ist genau das gewählte Modell aktiv', () => {
+test('Für alle neun Ausrüstungsplätze ist genau das gewählte Modell aktiv', () => {
   const { v } = setup();
-  for (const id of ['bazooka', 'homing', 'grenade', 'shotgun', 'rope', 'teleport', 'airstrike', 'dynamite']) {
+  for (const id of ['bazooka', 'homing', 'grenade', 'shotgun', 'rope', 'teleport', 'airstrike', 'dynamite', 'choir']) {
     v.weapon = id;
     v.update(0.016);
     assert.deepEqual(
@@ -62,5 +62,82 @@ test('Für alle acht Ausrüstungsplätze ist genau das gewählte Modell aktiv', 
       [id],
     );
   }
+  v.dispose();
+});
+
+test('Schrittphase folgt dem Weg, Stillstand an der Wand und Landung klingen ab', () => {
+  const { w, v } = setup();
+  w.moveDir = 1;
+  w.pos.x += 0.22;
+  v.update(0.06);
+  const m = v.motion;
+  assert.ok(m.phase > 0 && m.stride > 0);
+  const phase = m.phase;
+  v.update(0.45);
+  assert.equal(m.phase, phase);
+  assert.ok(m.stride < 0.01);
+  w.onGround = false;
+  w.vel.y = 8;
+  v.update(0.02);
+  assert.ok(m.lift > 0);
+  w.vel.y = -11;
+  v.update(0.02);
+  w.onGround = true;
+  w.vel.y = 0;
+  v.update(0.02);
+  assert.ok(m.lift < -0.15);
+  v.update(0.5);
+  v.update(0.02);
+  assert.ok(Math.abs(m.lift) < 0.01);
+  v.dispose();
+});
+test('Rückstoß hält die Waffe kurz sichtbar, die Chorbombe fliegt ohne Doppelgänger', () => {
+  const { w, v } = setup();
+  const before = JSON.stringify(w);
+  v.motion.fire('shotgun');
+  v.update(0.03);
+  assert.ok(v._weapons.shotgun.visible && v._weaponPivot.position.x < 0.22);
+  v.update(0.32);
+  assert.ok(!v._weapons.shotgun.visible);
+  v.weapon = 'choir';
+  v.charge = 1;
+  v.update(0.04);
+  assert.ok(v._weaponPivot.position.x < 0);
+  v.weapon = null;
+  v.charge = 0;
+  v.motion.fire('choir');
+  v.update(0.03);
+  assert.ok(!v._weapons.choir.visible && v.pilot.hands[1].position.x > 0.6);
+  assert.equal(JSON.stringify(w), before);
+  v.dispose();
+});
+test('Explosionen wirken lokal, reduzierte Bewegung unterdrückt Impulse und Jubelsprünge', () => {
+  const { v } = setup();
+  v.motion.blast(20, 4);
+  assert.equal(v.motion.startle, 0);
+  v.motion.blast(2, 4);
+  v.update(0.02);
+  assert.ok(v.pilot.mouth.visible);
+  v.reduce = true;
+  v.won = true;
+  v.update(0.1);
+  assert.equal(v.motion.startle, 0);
+  assert.equal(v._body.position.y, 0);
+  assert.ok(v.pilot.hands.every((h) => h.position.y > 1));
+  v.reduce = false;
+  v.update(0.1);
+  assert.ok(v._body.position.y > 0.1);
+  v.dispose();
+});
+test('Bei null Lebenspunkten sinkt der Kopf vor dem Ausblenden', () => {
+  const { w, v } = setup();
+  w.hp = 0;
+  v.update(0.45);
+  assert.ok(v.pilot.head.position.y < 1.3);
+  assert.equal(v.pilot.smile.rotation.z, Math.PI);
+  assert.ok(v.mesh.visible);
+  w.cause = 'hp';
+  v.update(0.01);
+  assert.ok(!v.mesh.visible);
   v.dispose();
 });

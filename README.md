@@ -188,3 +188,11 @@ Zum Vergleich der Waffenwahl dient `npm run balance -- --games 24 --seed 1`. Die
 Mit B oder Rechtsklick öffnet sich die Auswahl. Die Pfeiltasten überspringen gesperrte Waffen. Enter bestätigt, Esc schließt ohne Wechsel. Die Rundenzeit läuft weiter. Unten rechts stehen die aktuelle Waffe und die verbleibende Munition.
 
 Mit B und 9 wählst du die Chorbombe. Halte die Leertaste für die Wurfstärke und lass sie zum Werfen los. Der Wurf ist windunabhängig. An Land haftet die Bombe und der Chor setzt ein. Nach drei Spielsekunden explodiert sie. Im Wasser versinkt sie. Jedes Team hat eine pro Partie. Die KI kann sie ab ihrem vierten Zug wählen. Das Chorsample liegt in `public/halleluja.wav`.
+
+## 1.11 – Charakteranimationen
+
+Die Schrittwelle richtet sich nach dem zurückgelegten Weg. Die Figuren strecken sich beim Absprung und federn beim Aufsetzen abhängig von der Fallgeschwindigkeit ab. Beim Aufladen von Granate und Chorbombe holen sie aus. Nach dem Wurf schwingt die Hand nach vorn. Bazooka, Zielsuchrakete und Schrotflinte haben unterschiedlich starken Rückstoß.
+
+In der Nähe einer Explosion ducken sich die Figuren. Bei null Lebenspunkten lassen sie vor dem Ausscheiden den Kopf hängen. Überlebende des Siegerteams jubeln. Die Systemeinstellung für reduzierte Bewegung unterdrückt unter anderem Jubelsprünge und Rückstoß.
+
+`src/motion.js` berechnet die Posen pro Figur aus dem Spielzustand und der verstrichenen Spielzeit. Die Animationen verändern weder Trefferbereiche noch Flugbahnen.
