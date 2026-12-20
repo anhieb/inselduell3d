@@ -1,4 +1,5 @@
 // End-to-End-Tests für Phase 5: externe Einstellungen, Wind und Leuchteffekt.
+import { WIND_BOX } from '../src/wind.js';
 import { test, expect } from '@playwright/test';
 import { openGame, startFromMenu, expectNoErrors, freezeTurnTimer } from './helpers.js';
 
@@ -22,7 +23,7 @@ test('settings.json wird beim Start gelesen, ungueltige Werte werden gemeldet', 
 test('Leuchteffekt (Bloom) und Windteilchen laufen ohne Fehler', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?debug&bloom=1&scale=0.5'); // Bloom erzwingen (auf Software-Grafik sonst aus)
+  await page.goto('/?debug&bloom=1&scale=0.5&seed=4242'); // Bloom erzwingen (auf Software-Grafik sonst aus)
   await page.waitForFunction(() => window.game && game.menu.open);
   expect(await page.evaluate(() => game.params.bloom)).toBe(true);
   await startFromMenu(page);
@@ -34,8 +35,14 @@ test('Leuchteffekt (Bloom) und Windteilchen laufen ohne Fehler', async ({ page }
   });
   await page.waitForFunction((t0) => game.windFx.time > t0 + 1.5, t0);
   const x1 = await page.evaluate(() => Array.from(game.windFx.positions.filter((_, i) => i % 3 === 0)));
-  const moved = x1.filter((x, i) => x > x0[i]).length;
-  expect(moved).toBeGreaterThan(x0.length * 0.7); // die meisten (der Rest ist am Rand umgesprungen)
+  // Bei einem Kameraschwenk werden Teilchen am Rand um eine Kastenbreite
+  // versetzt. Die kürzeste gerichtete Strecke misst die wirkliche Bewegung.
+  const width = 2 * WIND_BOX.halfX;
+  const moved = x1.filter((x, i) => {
+    const dx = x - x0[i];
+    return dx - width * Math.round(dx / width) > 0;
+  }).length;
+  expect(moved).toBe(x0.length);
 
   // Es wurde wirklich gerendert (Statistik zählt alle Passes eines Bildes)
   expect(await page.evaluate(() => game.renderer.info.render.triangles)).toBeGreaterThan(10_000);

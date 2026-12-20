@@ -1,3 +1,4 @@
+import { Body, neck } from './body.js';
 import { Motion, throwable } from './motion.js';
 import { handModel } from './gear.js';
 import { WEAPON_ORDER } from './weapons.js';
@@ -16,18 +17,7 @@ import { disposeTree } from './dispose.js';
 
 const SKIN = new THREE.Color('#f2a7ad');
 
-// Wirbelsäule des Wurms im lokalen Raum (x = Blickrichtung): Schwanz liegt flach,
-// Körper richtet sich S-förmig auf, oben sitzt der Kopf.
-const SPINE = new THREE.CatmullRomCurve3([
-  new THREE.Vector3(-0.62, 0.14, 0),
-  new THREE.Vector3(-0.3, 0.16, 0),
-  new THREE.Vector3(0.0, 0.24, 0),
-  new THREE.Vector3(0.16, 0.55, 0),
-  new THREE.Vector3(0.18, 0.95, 0),
-  new THREE.Vector3(0.12, 1.3, 0),
-]);
-const SEGMENTS = 14;
-const HEAD_Y = SPINE.getPoint(1).y + 0.18;
+const HEAD_Y = neck.y + 0.18;
 const WEAPON_PIVOT = new THREE.Vector3(0.22, 0.82, 0); // "Schulter": hier dreht sich die Waffe mit dem Zielwinkel
 
 export class WormView {
@@ -68,23 +58,11 @@ export class WormView {
     const skin = new THREE.MeshStandardMaterial({ color: SKIN, roughness: 0.55 });
     const sphere = new THREE.SphereGeometry(1, 16, 12);
 
-    // Körper: Kette überlappender Kugeln entlang der Wirbelsäule (lässt sich leicht animieren)
-    const segments = [];
-    for (let i = 0; i < SEGMENTS; i++) {
-      const u = i / (SEGMENTS - 1);
-      const m = new THREE.Mesh(sphere, skin);
-      const r = 0.12 + 0.11 * Math.sin(Math.min(1, u * 1.15) * Math.PI * 0.5);
-      m.scale.setScalar(r);
-      m.castShadow = true;
-      m.userData.base = SPINE.getPoint(u);
-      m.userData.u = u;
-      body.add(m);
-      segments.push(m);
-    }
-
+    const segments = new Body(sphere, skin);
+    body.add(segments);
     // Kopf
     const head = new THREE.Group();
-    head.position.copy(SPINE.getPoint(1).add(new THREE.Vector3(0.03, 0.18, 0)));
+    head.position.copy(neck.clone().add(new THREE.Vector3(0.03, 0.18, 0)));
     const skull = new THREE.Mesh(sphere, skin);
     skull.scale.set(0.3, 0.32, 0.28);
     skull.castShadow = true;
@@ -144,13 +122,7 @@ export class WormView {
     const breath = this.reduce ? 0 : Math.sin(this._time * 2.6) * 0.022;
     const lift = m.lift + breath - 0.085 * this.hit;
     this._body.position.y = 0.23 * m.cheer;
-    for (const segment of this._segments) {
-      const { base, u } = segment.userData;
-      const wave = Math.sin(m.phase - u * 5);
-      segment.position.copy(base);
-      segment.position.y += Math.max(0, wave) * m.stride * 0.128 * (1 - u) + lift * u * u;
-      segment.position.x += 0.088 * m.stride * (1 - u) * Math.cos(m.phase - u * 5) + m.bend * u * u;
-    }
+    this._segments.animate(m, lift);
     this._head.position.y = HEAD_Y + lift;
     this._head.position.x = 0.15 + m.bend;
     this._head.rotation.z = m.walk * 0.09 - 0.32 * m.defeat + 0.12 * m.kick;

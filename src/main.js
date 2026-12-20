@@ -14,7 +14,6 @@ import { WORM } from './worm.js';
 import { RULES } from './game.js';
 import { AimIndicator } from './aim.js';
 import { WEAPONS, ammoLeft } from './weapons.js';
-import { previewPath } from './launcher.js';
 import { TargetMarker } from './airstrike.js';
 import { CrateViews } from './crate-view.js';
 import { MineViews } from './mine-view.js';
@@ -606,7 +605,7 @@ function updateViews(dt) {
     targetMarker.hide();
     aimIndicator.show(a, launcher.charging ? launcher.power : 0);
     // Vorschau nur für Menschen: die KI braucht sie nicht, und man soll ihren Plan nicht vorab sehen
-    aimIndicator.setPath(a.team.ai ? [] : previewPath(a, launcher.weapon, launcher.previewPower(a), terrain));
+    aimIndicator.showPath(a, launcher.weapon, launcher.previewPower(a), terrain);
   } else {
     aimIndicator.hide();
     targetMarker.hide();

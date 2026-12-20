@@ -234,3 +234,36 @@ die Karte, mit **N** wird neu ausgewürfelt. Ein fester URL-Startwert wie
 Die Dekoration in `src/biomes.js` nutzt Instanzen und einen eigenen Zufallsstrom.
 Sie bietet keine Deckung und wird nach Einschlägen an das Gelände angepasst.
 Über **Inseldekoration** lässt sie sich abschalten.
+
+## 1.15 – Performance und Teststabilität
+
+Die 14 Kugeln eines Wurmkörpers werden in `src/body.js` gemeinsam als Instanzen
+gezeichnet. Beim Entfernen einer Figur werden auch die Instanzpuffer freigegeben.
+Die Zielhilfe behält die letzte Flugbahn, solange sich die Schussbedingungen
+nicht ändern. Die Rundenanzeige schreibt nur geänderte Texte ins Dokument.
+
+Das Gelände überträgt nach Einschlägen geänderte Pufferbereiche gesammelt.
+Die beim Erzeugen bestimmte Hüllkugel umfasst auch den Meeresboden. Solange
+Krater und abrutschende Hänge die Oberfläche nur absenken, bleibt sie gültig.
+
+### Messungen
+
+Lokaler Vergleich mit Node 24.24.0 und Three.js r187. Die ersten beiden Werte
+sind Mediane aus `npm run bench`. Laufzeiten hängen von Hardware und Last ab.
+
+| Messung | 1.14 | 1.15 |
+|---|---:|---:|
+| Bazooka-Krater, 200 Durchläufe | 1,06 ms | 0,55 ms |
+| Dynamit-Krater, 100 Durchläufe | 1,64 ms | 0,92 ms |
+| Zeichenaufrufe der Übersicht | 368 | 160 |
+| Gezeichnete Dreiecke | 435.119 | 435.119 |
+
+Die Übersicht wurde mit 16 Würmern, Seed 4242 und fester Kamera in Chromium
+mit SwiftShader gemessen. Gezählt wurde ein direkter Renderdurchgang ohne
+Schatten, Spiegelung oder Bloom. Daraus lässt sich keine feste FPS-Steigerung
+ableiten. Der Test `e2e/render-cost.spec.js` prüft das Zeichenbudget und
+die Anzahl der Geometrien und Texturen bei wiederholten Neustarts.
+
+Die Bildtests lesen die Pixel im selben Frame aus dem Canvas. Referenzbilder
+und Toleranzen bleiben gleich. Der Windtest berücksichtigt den Übergang von
+einem Rand des Partikelfeldes zum anderen.
