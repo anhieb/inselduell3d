@@ -182,29 +182,26 @@ const params = {
 
 // Barrierefreiheit: im Browser merken (wenn der Speicher gesperrt ist, gelten einfach die Standardwerte)
 const A11Y_KEY = 'inselduell3d-a11y';
+// Nur bewusst gesetzte Optionen merken. Systemvorgaben beim nächsten Start neu auswerten.
+const selected = {};
 try {
   const saved = JSON.parse(localStorage.getItem(A11Y_KEY) ?? localStorage.getItem('worms3d-a11y') ?? '{}');
-  if (typeof saved.bigUi === 'boolean') params.bigUi = saved.bigUi;
-  if (CAMERA_STYLES.includes(saved.cameraStyle)) params.cameraStyle = saved.cameraStyle;
-  if (typeof saved.shake === 'boolean') params.shake = saved.shake;
-  if (typeof saved.edgePan === 'boolean') params.edgePan = saved.edgePan;
+  if (typeof saved.bigUi === 'boolean') selected.bigUi = saved.bigUi;
+  if (CAMERA_STYLES.includes(saved.cameraStyle)) selected.cameraStyle = saved.cameraStyle;
+  if (typeof saved.shake === 'boolean') selected.shake = saved.shake;
+  if (typeof saved.edgePan === 'boolean') selected.edgePan = saved.edgePan;
 } catch {
   /* kein Zugriff auf localStorage: Standardwerte */
 }
-function applyAccessibility() {
+Object.assign(params, selected);
+function applyAccessibility(key = '') {
   document.body.classList.toggle('big-ui', params.bigUi);
   rig.shakeEnabled = params.shake;
   rig.setStyle(params.cameraStyle);
+  if (!key) return;
+  selected[key] = params[key];
   try {
-    localStorage.setItem(
-      A11Y_KEY,
-      JSON.stringify({
-        bigUi: params.bigUi,
-        shake: params.shake,
-        edgePan: params.edgePan,
-        cameraStyle: params.cameraStyle,
-      }),
-    );
+    localStorage.setItem(A11Y_KEY, JSON.stringify(selected));
   } catch {
     /* nicht speicherbar: gilt nur für diese Sitzung */
   }

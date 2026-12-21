@@ -14,7 +14,7 @@ npm test         # Logik-Tests (Regeln, Physik, KI, ...)
 npm run build    # fertiger Ordner dist/
 ```
 
-Voraussetzung: Node.js 20 oder neuer.
+Für die Entwicklung Node.js 22 ab 22.12 oder Node.js 24 verwenden. Mit `npm ci` werden die Versionen aus der Lockdatei installiert.
 
 ### Browser-Tests (End-to-End)
 
@@ -345,3 +345,19 @@ noch die Lebenspunkte. Das Intro nutzt die vorhandene Three.js-Szene.
   das Intro nach dem Neuladen erneut starten.
 - Für Vorführungen erzwingt `?intro=1` das Intro. Mit `?intro=0` oder
   `?debug` öffnet sich direkt das Menü.
+
+## 1.20 – Qualitätssicherung
+
+- Das Hauptmenü funktioniert auch dann, wenn der Browser schon den Zugriff
+  auf den Speicher verweigert. Ohne Audiogerät kann die Partie stumm starten.
+- Bei einem neuen Profil übernimmt das Spiel die Systemvorgabe für reduzierte
+  Bewegung bei jedem Laden. Wer etwa nur die Schrift vergrößert, legt damit
+  den Kamerastil nicht fest. Bereits gespeicherte Einstellungen bleiben gültig.
+- `node --test test/balance.test.mjs` simuliert mit dem Spielkern eine Partie
+  je Landschaft (Startwert 4242, drei KI-Stärken, zwei Würmer je Team).
+  Die Tests prüfen das Spielende innerhalb von 60 Zügen, die Trefferquote
+  und die Schadenswerte. Ein eigener Test bricht eine Waffenanpassung ab
+  und prüft, ob der nächste Versuch wieder mit dem ursprünglichen Schaden startet.
+- `npm run test:all` prüft Code, Formatierung, Typen, Spiellogik, Build und
+  Browserabläufe. Für den Browserteil einmalig Chromium installieren (siehe oben).
+  `npm run audit` prüft separat die Abhängigkeiten.

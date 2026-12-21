@@ -95,6 +95,10 @@ test('Barrierefreiheit: große Schrift und Wackeln aus werden gemerkt', async ({
   await page.getByRole('button', { name: /Inselduell3D – Einstellungen/ }).click();
   await page.getByRole('checkbox', { name: 'Große Schrift' }).check();
   await page.getByRole('checkbox', { name: 'Bildschirmwackeln' }).uncheck();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('inselduell3d-a11y')))).toEqual({
+    bigUi: true,
+    shake: false,
+  });
   expect(await page.evaluate(() => document.body.classList.contains('big-ui'))).toBe(true);
 
   await page.reload();

@@ -44,15 +44,20 @@ export class Sound {
   /** Bei der ersten Nutzeraktion aufrufen. */
   unlock() {
     if (this.ctx) {
-      if (this.ctx.state === 'suspended') this.ctx.resume();
+      if (this.ctx.state === 'suspended') void this.ctx.resume().catch(() => {});
       return;
     }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
-    this.ctx = new AC();
+    try {
+      this.ctx = new AC();
+    } catch {
+      // Ein blockiertes Audiogerät darf den Start per Klick oder Tastatur nicht abbrechen.
+      return;
+    }
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) void this.ac.suspend();
-      else void this.ac.resume();
+      const change = document.hidden ? this.ac.suspend() : this.ac.resume();
+      void change.catch(() => {});
     });
     fetch(import.meta.env.BASE_URL + 'halleluja.wav')
       .then((r) => r.arrayBuffer())

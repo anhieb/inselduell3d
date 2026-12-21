@@ -25,3 +25,27 @@ test('Ton im Menü, getrennte Regler, Stummschaltung und erneuter Start', async 
   expect(await page.evaluate(() => game.sound.mix)).toEqual({ music: 0.15, ambient: 0, effects: 1 });
   expectNoErrors(errors);
 });
+
+test('Spielstart per Tastatur ohne Browserspeicher und Audiogerät', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 480 });
+  await page.addInitScript(() => {
+    for (const key of ['localStorage', 'sessionStorage']) {
+      Object.defineProperty(window, key, {
+        get() {
+          throw new DOMException('Gesperrt', 'SecurityError');
+        },
+      });
+    }
+    window.AudioContext = class {
+      constructor() {
+        throw new DOMException('Kein Audiogerät', 'NotSupportedError');
+      }
+    };
+  });
+  const errors = await openGame(page);
+  await expect(page.locator('[data-act="start"]')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => !game.menu.open && game.tm.phase === 'aim' && !!game.active);
+  expect(await page.evaluate(() => game.sound.ready)).toBeFalsy();
+  expectNoErrors(errors);
+});
