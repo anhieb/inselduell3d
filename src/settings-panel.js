@@ -24,7 +24,7 @@ import { THEME_OPTIONS } from './themes.js';
  * @param {(key:string,v:number)=>void} on.mix
  * @param {(v: number) => void} on.waterLevel
  * @param {(v: boolean) => void} on.wireframe
- * @param {() => void} on.accessibility Große Schrift oder Bildschirmwackeln geändert
+ * @param {(key: string) => void} on.accessibility Geänderte Option
  * @param {(v: number) => void} on.renderScale Render-Auflösung geändert
  * @param {(v: boolean) => void} on.shadows Schatten an/aus
  */
@@ -94,16 +94,28 @@ export function createSettingsPanel(params, on) {
   }
   audio.close();
   const fCamera = gui.addFolder('Kamera');
-  fCamera.add(params, 'cameraStyle', CAMERA_STYLES).name('Kamerastil').onChange(on.accessibility);
+  fCamera
+    .add(params, 'cameraStyle', CAMERA_STYLES)
+    .name('Kamerastil')
+    .onChange(() => on.accessibility('cameraStyle'));
   fCamera.add(params, 'camSide').name('Seite (1)');
   fCamera.add(params, 'camAngled').name('Schräg (2)');
   fCamera.add(params, 'camTop').name('Übersicht (3)');
   fCamera.close();
 
   const fA11y = gui.addFolder('Barrierefreiheit');
-  fA11y.add(params, 'bigUi').name('Große Schrift').onChange(on.accessibility);
-  fA11y.add(params, 'shake').name('Bildschirmwackeln').onChange(on.accessibility);
-  fA11y.add(params, 'edgePan').name('Kamera am Bildschirmrand').onChange(on.accessibility);
+  fA11y
+    .add(params, 'bigUi')
+    .name('Große Schrift')
+    .onChange(() => on.accessibility('bigUi'));
+  fA11y
+    .add(params, 'shake')
+    .name('Bildschirmwackeln')
+    .onChange(() => on.accessibility('shake'));
+  fA11y
+    .add(params, 'edgePan')
+    .name('Kamera am Bildschirmrand')
+    .onChange(() => on.accessibility('edgePan'));
 
   const fDebug = gui.addFolder('Debug');
   const waterCtrl = fDebug.add(params, 'waterLevel', -3, 12, 0.1).name('Wasserstand').onChange(on.waterLevel);

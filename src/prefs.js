@@ -34,9 +34,10 @@ export const MENU_OPTIONS = {
  * @param {Pick<Storage, 'getItem'> | null} [storage]
  * @returns {MenuSettings}
  */
-export function loadMenuSettings(defaults, storage = globalThis.localStorage ?? null) {
+export function loadMenuSettings(defaults, storage) {
   const out = { ...defaults };
   try {
+    if (storage === undefined) storage = globalThis.localStorage;
     const saved = JSON.parse(storage?.getItem(MENU_KEY) ?? storage?.getItem('worms3d-menu') ?? '{}');
     if (!saved || typeof saved !== 'object') return out;
     for (const [key, allowed] of Object.entries(MENU_OPTIONS)) {
@@ -62,8 +63,9 @@ export function loadMenuSettings(defaults, storage = globalThis.localStorage ?? 
  * @param {MenuSettings} settings
  * @param {Pick<Storage, 'setItem'> | null} [storage]
  */
-export function saveMenuSettings(settings, storage = globalThis.localStorage ?? null) {
+export function saveMenuSettings(settings, storage) {
   try {
+    if (storage === undefined) storage = globalThis.localStorage;
     if (!storage) return false;
     const data = Object.fromEntries(Object.keys(MENU_OPTIONS).map((k) => [k, settings[k]]));
     if (settings.aiLevels) data.aiLevels = settings.aiLevels;

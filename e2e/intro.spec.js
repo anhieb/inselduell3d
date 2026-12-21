@@ -37,8 +37,6 @@ test('Intro läuft einmal pro Tab und respektiert reduzierte Bewegung', async ({
   await page.goto('/');
   await expect(page.locator('[data-act="start"]')).toBeFocused();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  // Der erste Besuch hat den Kamerastil Ruhig gespeichert. Für den zweiten Fall zurücksetzen.
-  await page.evaluate(() => localStorage.removeItem('inselduell3d-a11y'));
   await page.reload();
   await page.locator('#intro .skip').click();
   await page.reload();

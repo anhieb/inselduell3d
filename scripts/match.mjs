@@ -17,6 +17,7 @@ import { buildTeams } from '../src/teams.js';
 /**
  * @param {object} o
  * @param {number} o.seed Insel und Zufall
+ * @param {string} [o.theme] Landschaft für den Spielkern
  * @param {string[]} [o.difficulty] KI-Stärke je Team, z. B. ['mittel', 'mittel']
  * @param {number} [o.wormsPerTeam]
  * @param {number} [o.maxTurns] Abbruch, falls eine Partie nicht endet
@@ -25,6 +26,7 @@ import { buildTeams } from '../src/teams.js';
  */
 export function playMatch({
   seed,
+  theme = 'Wiese',
   difficulty = ['mittel', 'mittel'],
   wormsPerTeam = 2,
   maxTurns = 60,
@@ -33,20 +35,21 @@ export function playMatch({
 }) {
   // Flache Kopie je Waffe (nicht JSON: das machte aus Infinity = unbegrenzte Munition null)
   const saved = Object.fromEntries(Object.entries(WEAPONS).map(([id, w]) => [id, { ...w }]));
-  tweak?.(WEAPONS);
   try {
-    return run({ seed, difficulty, wormsPerTeam, maxTurns, extras });
+    tweak?.(WEAPONS);
+    return run({ seed, theme, difficulty, wormsPerTeam, maxTurns, extras });
   } finally {
     // Waffenwerte zurücksetzen, damit die nächste Partie mit den Originalwerten beginnt
     for (const [id, w] of Object.entries(saved)) Object.assign(WEAPONS[id], w);
   }
 }
 
-function run({ seed, difficulty, wormsPerTeam, maxTurns, extras }) {
+function run({ seed, theme, difficulty, wormsPerTeam, maxTurns, extras }) {
   const world = new World(new Terrain({ seed }));
   const teams = buildTeams('Nur KI', difficulty.length);
   teams.forEach((t, i) => (t.difficulty = difficulty[i]));
   world.start({
+    theme,
     seed,
     teams,
     wormsPerTeam,
