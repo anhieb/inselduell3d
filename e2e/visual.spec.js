@@ -79,4 +79,18 @@ test.describe('Bildvergleich', () => {
     const image = await renderFixed(page, { hour: 22, camera: [0, 16, 30], look: [0, 4, 0], crater: [0, 8, 6] });
     expect(image).toMatchSnapshot('krater-nacht.png', { threshold: 0.02, maxDiffPixelRatio: 0.005 });
   });
+
+  test('Felshang und Strand im Nahbild', async ({ page }) => {
+    const errors = [];
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text());
+    });
+    await page.evaluate(() => {
+      game.params.meadow = true;
+    });
+    await page.waitForFunction(() => game.terrain.material.customProgramCacheKey() === 'meadow-1');
+    const image = await renderFixed(page, { hour: 15, camera: [15, 11, 24], look: [7, 7, 6] });
+    expectNoErrors(errors);
+    expect(image).toMatchSnapshot('felshang.png', { threshold: 0.02, maxDiffPixelRatio: 0.005 });
+  });
 });

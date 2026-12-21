@@ -312,3 +312,19 @@ Partieeinstellungen nicht.
 - **Balance** erhöht den maximalen Granatenschaden von 45 auf 47.
   Hat die KI mehr Luftschläge als zu Beginn, setzt sie den Vorrat
   eher ein. Die Zurückhaltung in den ersten zwei Zügen bleibt erhalten.
+
+## 1.18 – Landschaftsgrafik und Geländetexturen
+
+Die Felsfarbe geht jetzt auch an steilen Hängen kontinuierlich ineinander
+über. Unregelmäßige Risse mit hellen Kanten ersetzen die waagerechten
+Bänder. Aus der Entfernung verblassen feine Details, damit sie beim
+Zoomen weniger flimmern. Auf der Wiese gehen Gras, Erde und Sand weicher
+ineinander über.
+
+Die Struktur entsteht im vorhandenen Material aus der Position auf der
+Insel. Dadurch bekommen auch frisch gesprengte Hänge die passende Textur.
+Höhenfeld, Kollisionen und Spielregeln bleiben unverändert.
+
+Der Bildtest „Felshang und Strand im Nahbild“ prüft das aktive
+Geländematerial bei festem Kamerawinkel und Seed 4242. Die bisherigen
+Referenzbilder für Tag und Nacht bleiben unverändert.
