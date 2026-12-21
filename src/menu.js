@@ -167,7 +167,7 @@ export class Menu {
         <div class="row"><div class="label">Flut ab Zug</div><div class="seg" data-key="suddenDeathTurn"></div></div>
         <div class="row"><div class="label">Würmer pro Team</div><div class="seg" data-key="wormsPerTeam"></div></div>
         </div><div class="actions"><button class="primary" data-act="start">Spiel starten</button>
-        <div class="practice-actions"><button data-act="tutorial">Tutorial</button><button data-act="training">Freies Training</button></div></div>
+        <div class="practice-actions"><button data-act="tutorial">Tutorial</button><button data-act="training">Freies Training</button><button data-act="intro">Intro</button></div></div>
         <div class="hint">Tab · Einstellung wechseln &nbsp; ← → · Auswählen &nbsp; Enter · Start</div>
       </div>`;
     if (this.o.notice) {

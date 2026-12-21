@@ -254,6 +254,8 @@ test('Schmales Fenster: Pfeilauswahl, Startknopf und freie Sicht auf Teamwerte',
   await page.keyboard.press('Tab');
   await expect(page.locator('[data-act="training"]')).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(page.locator('[data-act="intro"]')).toBeFocused();
+  await page.keyboard.press('Tab');
   const mode = page.locator('[data-key="mode"] button');
   await expect(mode.first()).toBeFocused();
   await page.keyboard.press('ArrowRight');

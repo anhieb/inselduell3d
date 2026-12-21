@@ -1,3 +1,4 @@
+import { createIntro } from './intro.js';
 import { archipelago } from './archipelago.js';
 import { planting } from './planting.js';
 import { installMeadow } from './meadow.js';
@@ -88,7 +89,15 @@ const ropeView = new RopeView(scene);
 const sound = new Sound();
 // Die Menüknöpfe fangen Eingaben vor der Spielsteuerung ab.
 for (const type of ['keydown', 'pointerdown', 'click']) {
-  window.addEventListener(type, () => sound.unlock(), { capture: true, once: true });
+  window.addEventListener(
+    type,
+    function unlockMenuAudio(event) {
+      if (event.target instanceof Element && event.target.closest('#intro')) return;
+      sound.unlock();
+      window.removeEventListener(type, unlockMenuAudio, true);
+    },
+    true,
+  );
 }
 const graves = new Graves(scene);
 const perf = new FrameStats(); // Zeit pro Bild je Abschnitt (Anzeige mit ?perf)
@@ -713,14 +722,15 @@ function frame(timestamp) {
   if (sound.ready) {
     const shot = launcher.shot;
     sound.scene?.update(
-      menu.screen,
+      intro.active ? 'intro' : menu.screen,
       menu.screen === 'start' ? resolveTheme(menu.settings.theme, terrain.seed) : activeTheme,
       world.tm.wind,
       world.tm.rules.windMax,
       shot?.weapon.fireSound === 'airstrike' ? shot : null,
     );
   }
-  rig.update(dt);
+  if (intro.active) intro.update(realDt);
+  else rig.update(dt);
   env.sky.position.copy(camera.position);
   const light = fx.flash;
   water.coast.uniforms.uFlare.value.set(
@@ -779,10 +789,16 @@ function frame(timestamp) {
   }
 }
 
+const intro = createIntro({ camera, rig, menu, world, fx, sound, terrain });
+menu.el.addEventListener('click', (event) => {
+  if (event.target instanceof HTMLElement && event.target.closest('[data-act="intro"]')) intro.play();
+});
+
 // Debug-Zugriff in der Browser-Konsole (F12), nur beim Entwickeln oder mit ?debug in der Adresse.
 // Beispiel: game.world.detonate(new game.THREE.Vector3(0, 8, 0), 5, 40)
 if (import.meta.env.DEV || location.search.includes('debug')) {
   window.game = {
+    intro,
     THREE,
     scene,
     camera,
@@ -820,4 +836,13 @@ if (import.meta.env.DEV || location.search.includes('debug')) {
 
 startGame(FIXED_SEED !== null); // Insel und Würmer für den Hintergrund des Startmenüs
 showMainMenu();
+const query = new URLSearchParams(location.search);
+let autoplay = !query.has('debug') && !stillHorizon.matches && params.cameraStyle !== 'Ruhig';
+try {
+  autoplay &&= !sessionStorage.getItem('inselduell3d-intro');
+  if (autoplay && !query.has('intro')) sessionStorage.setItem('inselduell3d-intro', '1');
+} catch {
+  /* Start bleibt auch ohne Speicher möglich. */
+}
+if (query.has('intro') ? query.get('intro') === '1' : autoplay) intro.play();
 renderer.setAnimationLoop(frame);
