@@ -328,3 +328,20 @@ Höhenfeld, Kollisionen und Spielregeln bleiben unverändert.
 Der Bildtest „Felshang und Strand im Nahbild“ prüft das aktive
 Geländematerial bei festem Kamerawinkel und Seed 4242. Die bisherigen
 Referenzbilder für Tag und Nacht bleiben unverändert.
+
+## 1.19 – Intro und Spielpräsentation
+
+Beim ersten Öffnen im Tab fliegt die Kamera in rund 20 Sekunden vom Meer
+über die Küste zu einer Spielfigur und zum Titel. Die Partie bleibt pausiert.
+Die Explosion ist ein reiner Grafikeffekt. Sie verändert weder das Gelände
+noch die Lebenspunkte. Das Intro nutzt die vorhandene Three.js-Szene.
+
+- **Ton an** oder **M** aktiviert Meeresrauschen und die eigene, mit Web Audio
+  erzeugte Musik. Beim automatischen Start bleibt der Ton bis zur Freigabe aus.
+- **Überspringen** oder **Esc** führt direkt zum Menü. **Intro** neben
+  „Freies Training“ spielt den Kameraflug erneut ab.
+- Die Systemeinstellung für reduzierte Bewegung und der Kamerastil „Ruhig“
+  deaktivieren den automatischen Kameraflug. Ohne Sitzungsspeicher kann
+  das Intro nach dem Neuladen erneut starten.
+- Für Vorführungen erzwingt `?intro=1` das Intro. Mit `?intro=0` oder
+  `?debug` öffnet sich direkt das Menü.

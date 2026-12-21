@@ -18,7 +18,8 @@
   justify-content: flex-end;
   background: linear-gradient(110deg, #06345147, transparent 46%, #04213e80);
 }
-#menu h1 {
+#menu h1,
+.film-title {
   position: absolute;
   left: 5vw;
   top: 11%;
@@ -34,11 +35,13 @@
     0 0.115em #09283f,
     0 0.15em 0.22em #08233970;
 }
-#menu h1 span {
+#menu h1 span,
+.film-title span {
   color: #ffcb44;
   margin-left: 0.06em;
 }
-#menu h1:after {
+#menu h1:after,
+.film-title:after {
   content: '';
   position: absolute;
   left: 4%;
@@ -514,4 +517,73 @@ body #over {
     padding: 3px 4px;
     margin-bottom: 6px;
   }
+}
+
+#menu .practice-actions [data-act='intro'] {
+  flex: 0.65;
+  color: #ffdc81;
+  white-space: nowrap;
+}
+#intro {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  overflow: hidden;
+  background: linear-gradient(transparent 72%, #03192f99), radial-gradient(ellipse, transparent 45%, #02132855);
+}
+#intro::backdrop {
+  background: transparent;
+}
+#intro::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #020a13;
+  opacity: var(--fade);
+}
+.film-title {
+  top: 42%;
+  left: 50%;
+  font-size: min(12vw, 18vh);
+  transform: translate(-50%, -50%) rotate(-5deg) skewX(-8deg) scale(calc(0.78 + 0.22 * var(--title)));
+  opacity: var(--title);
+}
+.film-controls {
+  position: absolute;
+  bottom: max(5vh, 20px);
+  left: 4vw;
+  right: 4vw;
+  display: flex;
+  justify-content: space-between;
+}
+#intro button {
+  cursor: pointer;
+  border: 1px solid #ffffff80;
+  background: #061e34cc;
+  color: white;
+  border-radius: 24px;
+  padding: 12px 19px;
+  font: 650 14px system-ui;
+}
+#intro button:hover,
+#intro button:focus-visible {
+  color: #082239;
+  background: #ffdc81;
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+#intro .progress {
+  position: absolute;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: #ffcb44;
+  transform-origin: left;
+  transform: scaleX(var(--progress));
 }
