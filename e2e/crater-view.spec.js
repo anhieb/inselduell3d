@@ -117,3 +117,59 @@ test('Kratersicht blendet stufenweise ein und aus, bei reduzierter Bewegung sofo
   expect(immediate).toBe(true);
   expectNoErrors(errors);
 });
+
+test('Am Hang öffnet die Kratersicht kein Loch durch den Boden', async ({ page }) => {
+  const errors = await openGame(page, { query: '&reflect=0&bloom=0&shadows=0' });
+  await startFromMenu(page);
+  const scenes = await page.evaluate(() => {
+    const { renderer, scene, camera, terrain, active, params, state, windFx, THREE } = game;
+    renderer.setAnimationLoop(null);
+    windFx.mesh.visible = false;
+    const gl = renderer.getContext();
+    const w = gl.drawingBufferWidth;
+    const h = gl.drawingBufferHeight;
+    function draw(freeSight) {
+      params.freeSight = freeSight;
+      renderer.render(scene, camera);
+      const data = new Uint8Array(w * h * 4);
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, data);
+      return data;
+    }
+    // Krater, daneben steht die Figur auf der ansteigenden Kraterwand (einmal links, einmal rechts).
+    return [
+      [-30, 4, -2.4],
+      [10, 5, 2.5],
+    ].map(([crater, radius, offset]) => {
+      terrain.explode(crater, terrain.heightAt(crater, 0), 0, radius);
+      const x = crater + offset;
+      const y = terrain.heightAt(x, 0);
+      active.pos.set(x, y, 0);
+      state.views.get(active).update(0);
+      camera.position.set(x, y + 4, 14);
+      camera.lookAt(x, y + 1, 0);
+      camera.updateMatrixWorld();
+      const closed = draw(false);
+      const open = draw(true);
+      // Jeder veränderte Pixel gehört zum Sichtfenster. Sein Sehstrahl muss an der Figur (z = 0)
+      // über dem Boden ankommen. Liegt er darunter, führt er durch die Erde.
+      let visible = 0;
+      let buried = 0;
+      const ray = new THREE.Vector3();
+      for (let i = 0; i < w * h; i++) {
+        const k = i * 4;
+        if (Math.abs(open[k] - closed[k]) + Math.abs(open[k + 1] - closed[k + 1]) < 12) continue;
+        ray.set((((i % w) + 0.5) / w) * 2 - 1, ((Math.floor(i / w) + 0.5) / h) * 2 - 1, 0.5);
+        ray.unproject(camera).sub(camera.position);
+        ray.multiplyScalar(-camera.position.z / ray.z).add(camera.position);
+        if (ray.y < terrain.heightAt(ray.x, 0) - 0.15) buried++;
+        else visible++;
+      }
+      return { visible, buried };
+    });
+  });
+  for (const { visible, buried } of scenes) {
+    expect(visible).toBeGreaterThan(200);
+    expect(buried).toBe(0);
+  }
+  expectNoErrors(errors);
+});

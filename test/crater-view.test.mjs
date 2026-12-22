@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Vector3 } from 'three';
+import { PerspectiveCamera, Vector3 } from 'three';
 import { Terrain } from '../src/terrain.js';
-import { advanceFade, isCovered } from '../src/crater-view.js';
+import { advanceFade, floorLine, isCovered } from '../src/crater-view.js';
 
 const eye = new Vector3(0, 5, 20);
 const feet = new Vector3();
@@ -45,4 +45,27 @@ test('Richtungswechsel setzt am aktuellen Stand an und lange Bilder bleiben begr
   assert.equal(advanceFade(level, false, 0.05), 0.25);
   assert.equal(advanceFade(level, true, 1), 1);
   assert.equal(advanceFade(level, false, 1), 0);
+});
+
+// Bodenlinie auf dem Bildschirm: links beginnt sie bei der letzten Stützstelle, größere Werte liegen tiefer im Bild.
+function lineOn(height) {
+  const camera = new PerspectiveCamera(50, 16 / 9);
+  camera.position.set(0, 6, 20);
+  camera.lookAt(0, 1, 0);
+  camera.updateMatrixWorld();
+  return [...floorLine({ heightAt: height }, camera, new Vector3(0, height(0, 0), 0))];
+}
+test('Bodenlinie ist auf ebenem Boden waagerecht und liegt auf Höhe der Füße', () => {
+  const line = lineOn(() => 0);
+  assert.ok(line.every((y) => Math.abs(y - line[4]) < 1e-4));
+  // Die Körpermitte liegt eine halbe Wurmhöhe über den Füßen.
+  assert.ok(line[4] > 0.5 && line[4] < 1.2);
+});
+test('Bodenlinie folgt dem Hang neben der Figur', () => {
+  const rising = lineOn((x) => Math.max(0, x));
+  const mirrored = lineOn((x) => Math.max(0, -x));
+  const flat = lineOn(() => 0);
+  assert.ok(rising[0] < flat[0] - 1.5, 'rechts steigt der Boden');
+  assert.ok(Math.abs(rising[8] - flat[8]) < 1e-4, 'links bleibt er eben');
+  rising.forEach((y, i) => assert.ok(Math.abs(y - mirrored[8 - i]) < 1e-4));
 });
