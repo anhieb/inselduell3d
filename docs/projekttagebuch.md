@@ -792,3 +792,17 @@ und KI erhalten. Die Spiegelkamera zeichnet weiterhin das vollständige Gelände
 **Prüfung.** Unit-Tests unterscheiden Kraterrand, Ebene und rückwärtigen Hang. Der Browsertest
 erzeugt bei Startwert 4242 einen Krater und vergleicht den Bildausschnitt mit und ohne Figur,
 jeweils bei ein- und ausgeschalteter Kratersicht.
+
+### 1.21.2 – Sanfte Kratersicht
+
+**Problem.** An einer Kraterkante konnte das Sichtfenster abrupt auf- und zugehen.
+
+**Entscheidung.** Die Darstellung verändert über 0,2 Sekunden den Anteil der ausgelassenen
+Pixel im vorhandenen Raster. Bei einem Richtungswechsel bleibt der Zwischenstand erhalten.
+Bei reduzierter Bewegung und im Kamerastil „Ruhig“ entfällt der Übergang.
+
+**Warum.** Die Zeit zwischen den Bildern hält die Dauer unabhängig von der Bildrate und
+der Zeitlupe. Beim Wechsel der aktiven Figur beginnt die Berechnung von vorn.
+
+**Prüfung.** Unit-Tests prüfen die Dauer und Richtungswechsel. Der Browsertest vergleicht
+die Bildpunkte im Krater nach 100 und 200 Millisekunden sowie bei reduzierter Bewegung.
