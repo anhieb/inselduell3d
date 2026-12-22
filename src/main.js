@@ -2,6 +2,7 @@ import { createIntro } from './intro.js';
 import { archipelago } from './archipelago.js';
 import { planting } from './planting.js';
 import { installMeadow } from './meadow.js';
+import { installCraterView } from './crater-view.js';
 import * as THREE from 'three';
 import { Terrain } from './terrain.js';
 import { Water } from './water.js';
@@ -130,6 +131,7 @@ const state = {
 
 // ------------------------------------------------------------ Einstellungen
 const params = {
+  freeSight: true,
   hour: 15,
   wormsPerTeam: 2,
   maxHp: WORM.maxHp,
@@ -787,6 +789,10 @@ function frame(timestamp) {
 }
 
 const intro = createIntro({ camera, rig, menu, world, fx, sound, terrain });
+installCraterView(terrain, camera, () => {
+  if (!params.freeSight || intro.active || menu.open || rig.mode !== 'orbit' || rig._overview) return null;
+  return world.tm.canMove && world.active?.alive ? world.active.pos : null;
+});
 menu.el.addEventListener('click', (event) => {
   if (event.target instanceof HTMLElement && event.target.closest('[data-act="intro"]')) intro.play();
 });
