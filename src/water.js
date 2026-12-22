@@ -71,7 +71,9 @@ const FRAG = /* glsl */ `
     if(uCoast && uRingsUsed>0) crest=rings(p,g);
     vec3 N = normalize(vec3(-g.x, 1.0, -g.y));
     vec3 V = normalize(cameraPosition - vWorld);
-    float ndv = max(dot(N, V), 0.0);
+    // Auch nach oben begrenzen: Durch Rundung kann das Skalarprodukt knapp ueber 1 liegen. Dann waere
+    // 1.0 - ndv negativ, pow() ungueltig (NaN), und Bloom wuerde das ganze Bild loeschen.
+    float ndv = clamp(dot(N, V), 0.0, 1.0);
 
     // Fresnel (Schlick): flacher Blickwinkel = mehr Spiegelung des Himmels
     float fres = 0.02 + 0.98 * pow(1.0 - ndv, 5.0);

@@ -375,3 +375,9 @@ Das Sichtfenster blendet beim Wechsel zwischen verdeckter und freier Sicht
 in rund 0,2 Sekunden ein oder aus. Wechselt die Sicht währenddessen erneut,
 läuft der Übergang vom aktuellen Stand aus zurück. Bei reduzierter Bewegung
 im Betriebssystem oder im Kamerastil „Ruhig“ wechselt die Sicht sofort.
+
+## 1.21.3 – Kein Flackern in der Übersicht
+
+Beim Blick von oben aufs Wasser konnte bei aktivem Leuchteffekt (Bloom) kurz das
+ganze 3D-Bild verschwinden. Der Wasser-Shader begrenzt den Blickwinkelwert jetzt
+auf den gültigen Bereich. Das Aussehen des Wassers bleibt gleich.

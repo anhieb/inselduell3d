@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openGame, expectNoErrors } from './helpers.js';
 
 test('Ohne WebGL 2 bleibt ein verständlicher Hinweis mit Tastaturfokus', async ({ page }) => {
   await page.addInitScript(() => {
@@ -66,4 +67,33 @@ test('Archipel folgt dem Wasserstand und lässt sich bei Nacht abschalten', asyn
     () => game.scene.getObjectByName('Archipel').visible && game.env.skyMaterial.uniforms.uPanorama.value,
   );
   expect(errors).toEqual([]);
+});
+
+test('Rundungsfehler beim Blick senkrecht aufs Wasser löscht das Bild nicht', async ({ page }) => {
+  const errors = await openGame(page, { query: '&bloom=1&reflect=0&shadows=0' });
+  const result = await page.evaluate(async () => {
+    const { water, renderer, params } = game;
+    params.camTop();
+    // Auf echten Grafikkarten kann dot(N, V) durch Rundung minimal über 1 liegen. Die Software-Grafik
+    // im Test trifft das nicht zuverlässig, deshalb wird der Blickvektor hier gezielt etwas zu lang.
+    const original = water.material.fragmentShader;
+    const view = 'vec3 V = normalize(cameraPosition - vWorld);';
+    water.material.fragmentShader = original.replace(view, 'vec3 V = N * 1.00001;');
+    water.material.needsUpdate = true;
+    const simulated = water.material.fragmentShader !== original;
+
+    // Einige Bilder der Spielschleife abwarten, dann im selben Bild die Pixel lesen.
+    for (let i = 0; i < 5; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
+    const gl = renderer.getContext();
+    const { drawingBufferWidth: w, drawingBufferHeight: h } = gl;
+    const data = new Uint8Array(w * h * 4);
+    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, data);
+    // Ungültige Farbwerte (NaN) kommen als durchsichtige Pixel an.
+    let empty = 0;
+    for (let i = 3; i < data.length; i += 4) if (data[i] < 255) empty++;
+    return { simulated, empty };
+  });
+  expect(result.simulated).toBe(true);
+  expect(result.empty).toBe(0);
+  expectNoErrors(errors);
 });
