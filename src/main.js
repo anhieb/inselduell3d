@@ -766,6 +766,7 @@ function frame(timestamp) {
   syncPlants(params.plants, timer.getElapsed(), world.tm.wind);
   if (params.reflection) water.renderReflection(renderer, scene, camera);
   else water.disableReflection();
+  prepareCraterView(realDt);
   display.render(dt, params.bloom);
   perf.end('Zeichnen');
   perf.tick(dt);
@@ -789,10 +790,13 @@ function frame(timestamp) {
 }
 
 const intro = createIntro({ camera, rig, menu, world, fx, sound, terrain });
-installCraterView(terrain, camera, () => {
+const setCraterStep = installCraterView(terrain, camera, () => {
   if (!params.freeSight || intro.active || menu.open || rig.mode !== 'orbit' || rig._overview) return null;
   return world.tm.canMove && world.active?.alive ? world.active.pos : null;
 });
+function prepareCraterView(dt) {
+  setCraterStep(dt, stillHorizon.matches || params.cameraStyle === 'Ruhig');
+}
 menu.el.addEventListener('click', (event) => {
   if (event.target instanceof HTMLElement && event.target.closest('[data-act="intro"]')) intro.play();
 });
@@ -801,6 +805,7 @@ menu.el.addEventListener('click', (event) => {
 // Beispiel: game.world.detonate(new game.THREE.Vector3(0, 8, 0), 5, 40)
 if (import.meta.env.DEV || location.search.includes('debug')) {
   window.game = {
+    prepareCraterView,
     intro,
     THREE,
     scene,

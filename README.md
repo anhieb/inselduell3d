@@ -368,3 +368,10 @@ Wenn ein Kraterrand den aktiven Wurm beim Zielen oder beim Rückzug verdeckt,
 öffnet sich vor ihm ein kleines Sichtfenster. Das gilt auch für KI-Züge.
 Das Gelände bleibt fest. Ein Schuss kann weiterhin den sichtdurchlässigen
 Rand treffen. In der Übersicht (Taste 3) bleibt das Gelände geschlossen.
+
+## 1.21.2 – Sanfte Kratersicht
+
+Das Sichtfenster blendet beim Wechsel zwischen verdeckter und freier Sicht
+in rund 0,2 Sekunden ein oder aus. Wechselt die Sicht währenddessen erneut,
+läuft der Übergang vom aktuellen Stand aus zurück. Bei reduzierter Bewegung
+im Betriebssystem oder im Kamerastil „Ruhig“ wechselt die Sicht sofort.
