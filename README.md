@@ -387,3 +387,12 @@ auf den gültigen Bereich. Das Aussehen des Wassers bleibt gleich.
 Steht die Figur im Krater an einem Hang, folgt die Unterkante des Sichtfensters jetzt
 dem Boden. Vorher war sie gerade, und neben der Figur konnte man durch die Erde
 hindurch Meer oder Himmel sehen, teils als helle Fläche.
+
+## Quellen und Lizenzen
+
+| Datei | Herkunft |
+|---|---|
+| `public/halleluja.wav` (Chorbombe) | [„choir HALLELUJAH.wav“](https://freesound.org/people/klankbeeld/sounds/189961/), Chor Capella Ducis, Aufnahme klankbeeld / Freesound.org, Lizenz [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Bearbeitet: von 10,3 auf 6,5 Sekunden gekürzt und in 22,05 kHz, 16 Bit, Mono umgewandelt. |
+
+Im Spiel steht die Angabe im Pausenmenü (**Esc**) unter „Quellen“ (seit Version 1.21.5).
+Die Laufzeit-Pakete `three` und `lil-gui` (beide MIT) listet die SBOM `sbom.cdx.json` im fertigen Build.

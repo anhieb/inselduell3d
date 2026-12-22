@@ -850,3 +850,21 @@ des Blickwinkels hätte das Loch in der Seitenansicht nicht behoben.
 an zwei Kraterwände und zählt Pixel, deren Sehstrahl durch Erde führt. Mit dem alten Code waren es
 in der ersten Szene 569, jetzt keiner. Eine einmalige Messung in vier Landschaften mit 94 Szenen
 ergab vorher 19.115 solcher Pixel, danach einen.
+
+### 1.21.5 – Quellenangabe für den Chorklang
+
+**Problem.** Die Chorbombe nutzt seit 1.10.1 eine fremde Aufnahme unter CC BY 4.0. Urheber, Lizenz und
+Bearbeitung standen weder im Repository noch im Spiel.
+
+**Entscheidung.** Das Pausenmenü bekommt unter der Steuerung den Abschnitt „Quellen“ mit direkten Links,
+die README eine Tabelle mit Herkunft und Bearbeitung.
+
+**Warum.** Die Lizenz erlaubt die Nutzung nur mit Namensnennung und Hinweis auf Änderungen. Der Anbieter
+bittet außerdem um die Nennung des Chors und einen direkten Link. Im Spiel ist die Angabe auch
+für alle sichtbar, die das Repository nicht kennen. Die Links öffnen einen neuen Tab, damit
+die laufende Partie erhalten bleibt.
+
+**Dabei angepasst.** Tab und Enter funktionierten im Menü nur bei Knöpfen. Jetzt gilt das auch für Links.
+
+**Prüfung.** Die Angaben sind mit der Originalseite auf Freesound abgeglichen. Der Browsertest prüft Text
+und Adressen und erreicht beide Links nur mit der Tastatur.

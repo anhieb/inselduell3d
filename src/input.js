@@ -7,7 +7,7 @@
 // Input weiß nichts über Würmer oder Regeln. Was eine Taste bewirkt, legt main.js fest.
 // ---------------------------------------------------------------------------
 
-/** Tasten, die ein fokussierter Knopf selbst behandelt (Tastatur-Bedienung der Menüs) */
+/** Tasten, die ein fokussierter Knopf oder Link selbst behandelt (Tastatur-Bedienung der Menüs) */
 const BUTTON_KEYS = ['Tab', 'Space', 'Enter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 
 const PREVENT_DEFAULT = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Backspace', 'Tab'];
@@ -47,9 +47,10 @@ export class Input {
 
     window.addEventListener('keydown', (e) => {
       if (e.target instanceof HTMLInputElement) return;
-      // Fokus auf einem Knopf (Menü, Waffenmenü): Tab, Leertaste, Enter und Pfeile bedienen den Knopf
+      // Fokus auf einem Knopf oder Link (Menü, Waffenmenü): Tab, Leertaste, Enter und Pfeile bedienen den Knopf
       // wie überall im Browser und gehen nicht ans Spiel. Esc und Zifferntasten schon.
-      if (e.target instanceof HTMLButtonElement && BUTTON_KEYS.includes(e.code)) return;
+      const control = e.target instanceof HTMLButtonElement || e.target instanceof HTMLAnchorElement;
+      if (control && BUTTON_KEYS.includes(e.code)) return;
       if (PREVENT_DEFAULT.includes(e.code)) e.preventDefault();
       if (e.repeat) this.held.add(e.code);
       else this.press(e.code);
