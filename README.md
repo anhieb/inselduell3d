@@ -361,3 +361,10 @@ noch die Lebenspunkte. Das Intro nutzt die vorhandene Three.js-Szene.
 - `npm run test:all` prüft Code, Formatierung, Typen, Spiellogik, Build und
   Browserabläufe. Für den Browserteil einmalig Chromium installieren (siehe oben).
   `npm run audit` prüft separat die Abhängigkeiten.
+
+## 1.21.1 – Sicht im Krater
+
+Wenn ein Kraterrand den aktiven Wurm beim Zielen oder beim Rückzug verdeckt,
+öffnet sich vor ihm ein kleines Sichtfenster. Das gilt auch für KI-Züge.
+Das Gelände bleibt fest. Ein Schuss kann weiterhin den sichtdurchlässigen
+Rand treffen. In der Übersicht (Taste 3) bleibt das Gelände geschlossen.
