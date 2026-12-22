@@ -806,3 +806,24 @@ der Zeitlupe. Beim Wechsel der aktiven Figur beginnt die Berechnung von vorn.
 
 **Prüfung.** Unit-Tests prüfen die Dauer und Richtungswechsel. Der Browsertest vergleicht
 die Bildpunkte im Krater nach 100 und 200 Millisekunden sowie bei reduzierter Bewegung.
+
+### 1.21.3 – Flackern in der Übersicht
+
+**Problem.** In der Übersicht (Taste 3) verschwand immer wieder für einzelne Bilder die ganze
+3D-Szene, nur die Anzeige blieb stehen. Aufgefallen ist es beim Spieltest von 1.21.2, der Fehler
+war aber schon in 1.21.1 vorhanden. Ohne Bloom trat er nicht auf.
+
+**Ursache.** Der Wasser-Shader berechnet aus Wellennormale und Blickrichtung ein Skalarprodukt, das
+höchstens 1 sein darf. Durch Rundung kann es knapp darüber liegen, wenn die Kamera senkrecht
+aufs Wasser schaut. `pow(1.0 - ndv, 5.0)` rechnet dann mit einer negativen Basis, das Ergebnis ist
+nicht definiert und kann NaN sein. Bloom zeichnet das Bild mehrfach weich und verteilt einen
+solchen Bildpunkt über das ganze Bild.
+
+**Entscheidung.** `clamp(…, 0.0, 1.0)` statt `max(…, 0.0)` im Wasser-Shader.
+
+**Warum.** Die Korrektur sitzt an der Ursache. Bloom abzuschalten hätte den Fehler nur versteckt.
+Für gültige Werte ändert sich nichts.
+
+**Prüfung.** Die Software-Grafik der Tests löst den Rundungsfehler nicht zuverlässig aus. Der
+Browsertest verlängert deshalb den Blickvektor gezielt um ein Hunderttausendstel und zählt leere
+Pixel. Mit dem alten Code ist das ganze Bild leer, mit der Korrektur kein Pixel.
