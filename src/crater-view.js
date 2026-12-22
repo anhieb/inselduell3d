@@ -6,7 +6,8 @@ import { WORM } from './worm.js';
 const samples = [0.22, 0.5, 0.85];
 const inner = 1.35,
   outer = 2.45;
-const floorFade = 0.22; // weicher Abschluss knapp oberhalb der Füße
+const floorFade = 0.22; // weicher Abschluss knapp oberhalb des Bodens
+const floorSteps = 9; // Stützstellen der Bodenlinie über die ganze Breite des Ausschnitts
 const clearance = 0.55; // Abstand vor der Figur, damit der Standplatz erhalten bleibt
 
 const duration = 0.2; // Sekunden für einen vollständigen Übergang
@@ -29,13 +30,52 @@ export function isCovered(terrain, eye, feet) {
   return hits >= 2;
 }
 
+const point = new Vector3();
+const right = new Vector3();
+
+/**
+ * Bodenlinie an der Figur in den Koordinaten des Ausschnitts (0 = Körpermitte, größer = tiefer im Bild).
+ * Liegt ein Sehstrahl dort unter dem Boden, wäre hinter dem Ausschnitt Erde und kein freier Krater:
+ * Man sähe durch die Insel hindurch. Unterhalb der Linie bleibt das Gelände deshalb geschlossen.
+ * @param {{heightAt: (x: number, z: number) => number}} terrain
+ * @param {import('three').PerspectiveCamera} camera
+ * @param {import('three').Vector3} feet
+ * @param {Float32Array} [line] Werte vom rechten zum linken Bildrand des Ausschnitts
+ */
+export function floorLine(terrain, camera, feet, line = new Float32Array(floorSteps)) {
+  right.setFromMatrixColumn(camera.matrixWorld, 0);
+  point.copy(feet);
+  point.y += WORM.height / 2;
+  point.applyMatrix4(camera.matrixWorldInverse);
+  const { x, y, z } = point;
+  for (let i = 0; i < floorSteps; i++) {
+    const wanted = outer * (1 - (2 * i) / (floorSteps - 1));
+    let side = wanted;
+    // Höher liegender Boden ist näher an der Kamera und rückt im Bild nach außen. In drei
+    // Schritten die Stelle finden, die im Bild genau an der gewünschten Position liegt.
+    for (let n = 0; n < 3; n++) {
+      point.copy(feet).addScaledVector(right, side);
+      point.y = terrain.heightAt(point.x, point.z);
+      point.applyMatrix4(camera.matrixWorldInverse);
+      if (point.z > -camera.near) break;
+      side += wanted - ((point.x / point.z) * z - x);
+    }
+    // Boden auf Höhe der Kamera: Ausschnitt an dieser Stelle ganz schließen.
+    line[i] = point.z > -camera.near ? -outer : y - (point.y / point.z) * z;
+  }
+  return line;
+}
+
 // vViewPosition zeigt vom Fragment zur Kamera. Auf die Tiefe der Figur projizieren,
 // damit der Ausschnitt auch bei anderem Zoom und gedrehter Kamera mitwandert.
 const aperture = `
 if (uCrater.z > 0.0 && vViewPosition.z < uCrater.z - ${clearance} && vCraterY > uCrater.w) {
   vec2 delta = vViewPosition.xy * (uCrater.z / vViewPosition.z) - uCrater.xy;
   float edge = smoothstep(${inner}, ${outer}, length(delta));
-  edge = max(edge, smoothstep(uFoot - ${floorFade}, uFoot, delta.y));
+  float slot = clamp(delta.x / ${outer} * 0.5 + 0.5, 0.0, 1.0) * ${floorSteps - 1}.0;
+  int slotIndex = min(int(slot), ${floorSteps - 2});
+  float ground = mix(uFloor[slotIndex], uFloor[slotIndex + 1], slot - float(slotIndex));
+  edge = max(edge, smoothstep(ground - ${floorFade}, ground, delta.y));
   float pattern = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(0.06711,0.00584))));
   if (pattern >= mix(1.0, edge, uFade)) discard;
 }`;
@@ -48,7 +88,7 @@ if (uCrater.z > 0.0 && vViewPosition.z < uCrater.z - ${clearance} && vCraterY > 
 export function installCraterView(terrain, camera, getFeet) {
   const { mesh, material } = terrain;
   const center = new Vector3();
-  const foot = { value: 0 };
+  const floor = { value: new Float32Array(floorSteps) };
   const crater = { value: new Vector4() };
   const fade = { value: 0 };
   let elapsed = duration;
@@ -59,13 +99,13 @@ export function installCraterView(terrain, camera, getFeet) {
   material.onBeforeCompile = (shader, renderer) => {
     surface.call(material, shader, renderer);
     shader.uniforms.uCrater = crater;
-    shader.uniforms.uFoot = foot;
+    shader.uniforms.uFloor = floor;
     shader.uniforms.uFade = fade;
     shader.vertexShader =
       'varying float vCraterY;\n' +
       shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCraterY=position.y;');
     shader.fragmentShader =
-      'varying float vCraterY; uniform vec4 uCrater; uniform float uFoot, uFade;\n' +
+      `varying float vCraterY; uniform vec4 uCrater; uniform float uFade, uFloor[${floorSteps}];\n` +
       shader.fragmentShader.replace(
         '#include <clipping_planes_fragment>',
         '#include <clipping_planes_fragment>\n' + aperture,
@@ -92,11 +132,7 @@ export function installCraterView(terrain, camera, getFeet) {
     fade.value = advanceFade(fade.value, isCovered(terrain, camera.position, feet), dt);
     if (fade.value > 0) {
       crater.value.set(center.x, center.y, center.z, feet.y);
-      // Unterhalb des projizierten Standpunkts wäre die Rückseite der Insel offen.
-      const depth = center.z;
-      const offset = center.y;
-      center.copy(feet).applyMatrix4(camera.matrixWorldInverse);
-      foot.value = (center.y / center.z) * depth - offset;
+      floorLine(terrain, camera, feet, floor.value);
     }
   };
   return (dt, reduced) => {

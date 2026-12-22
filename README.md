@@ -381,3 +381,9 @@ im Betriebssystem oder im Kamerastil „Ruhig“ wechselt die Sicht sofort.
 Beim Blick von oben aufs Wasser konnte bei aktivem Leuchteffekt (Bloom) kurz das
 ganze 3D-Bild verschwinden. Der Wasser-Shader begrenzt den Blickwinkelwert jetzt
 auf den gültigen Bereich. Das Aussehen des Wassers bleibt gleich.
+
+## 1.21.4 – Kein Blick durch den Boden
+
+Steht die Figur im Krater an einem Hang, folgt die Unterkante des Sichtfensters jetzt
+dem Boden. Vorher war sie gerade, und neben der Figur konnte man durch die Erde
+hindurch Meer oder Himmel sehen, teils als helle Fläche.

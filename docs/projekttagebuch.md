@@ -827,3 +827,26 @@ Für gültige Werte ändert sich nichts.
 **Prüfung.** Die Software-Grafik der Tests löst den Rundungsfehler nicht zuverlässig aus. Der
 Browsertest verlängert deshalb den Blickvektor gezielt um ein Hunderttausendstel und zählt leere
 Pixel. Mit dem alten Code ist das ganze Bild leer, mit der Korrektur kein Pixel.
+
+### 1.21.4 – Kein Blick durch den Boden
+
+**Problem.** Im Sichtfenster des Kraters erschien neben der Figur manchmal eine helle Fläche.
+Aufgefallen ist sie beim Online-Test von 1.21.2, vorhanden war sie seit 1.21.1.
+
+**Ursache.** Der Ausschnitt endete unten waagerecht auf Höhe der Füße. An einem Hang liegt der Boden
+neben der Figur höher. Dort wurde Gelände ausgelassen, hinter dem Erde und kein freier Krater
+liegt. Das Gelände ist nur eine Oberfläche ohne Inneres, deshalb sah man durch die Insel
+hindurch Meer und Himmel. Bloom ließ helle Stellen zusätzlich leuchten.
+
+**Entscheidung.** `floorLine` bestimmt neun Bodenhöhen neben der Figur und rechnet sie in
+Bildschirmkoordinaten um. Der Shader verbindet sie und lässt das Gelände unter dieser Linie stehen.
+
+**Warum.** Ein Sehstrahl, der an der Figur über dem Boden ankommt, trifft danach wieder auf eine
+Oberseite des Geländes. Kommt er darunter an, verläuft er in der Erde. Die Alternative, die
+Unterseite des Geländes mitzuzeichnen, ergab statt des Lochs eine dunkle Fläche. Eine Begrenzung
+des Blickwinkels hätte das Loch in der Seitenansicht nicht behoben.
+
+**Prüfung.** Unit-Tests prüfen die Linie auf ebenem Boden und am Hang. Der Browsertest stellt die Figur
+an zwei Kraterwände und zählt Pixel, deren Sehstrahl durch Erde führt. Mit dem alten Code waren es
+in der ersten Szene 569, jetzt keiner. Eine einmalige Messung in vier Landschaften mit 94 Szenen
+ergab vorher 19.115 solcher Pixel, danach einen.
