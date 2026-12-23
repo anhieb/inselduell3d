@@ -779,6 +779,203 @@ der Scan da: Ein Image, das gestern sauber war, kann heute bekannte Lücken habe
 
 Die Grafik (Küste, Inseln im Hintergrund, Flugzeug, Ausrüstung der Würmer) hat ChatGPT überarbeitet, als eigene Verzweigung `grafik-update` mit eigenen Tests. Die Pipeline war auf der Verzweigung und im Pull Request #12 grün, nach dem Merge auf `main` aber rot: Zwei Browser-Tests sahen nach einem Rundenwechsel noch den alten Wurm als aktiv. Ursache war ein Fehler im Spielkern, den es seit dem Umbau zu `World` gab: Der Rundenwechsel wurde am Ende eines Rechenschritts gesetzt, `world.active` aber erst am Anfang des nächsten. Endete ein Bild genau dazwischen, passte beides für ein Bild nicht zusammen. Mit der neuen Grafik ändert sich das Timing der Bilder, deshalb fiel es jetzt auf. Lösung: Der Spielkern übernimmt den Rundenwechsel sofort im selben Schritt. Ein neuer Unit-Test prüft das ohne Browser und schlägt mit dem alten Code fehl.
 
+## Versionen 1.8 bis 1.20
+
+> Dieser Abschnitt ist am 23.12.2026 nachträglich mit Claude entstanden. Grundlage sind Commits, Code, Tests und
+> README. Wo dort kein Grund für eine Entscheidung steht, steht hier auch keiner.
+
+Die Grafikstufen bis 1.7 (Pull Request #12) beschreibt [grafikstufen.md](grafikstufen.md).
+
+### Wer was programmiert hat
+
+Der Einsatz von KI ist in diesem Projekt ausdrücklich vorgesehen. Ich gebe Ziele und Reihenfolge vor,
+spiele jede Version selbst und entscheide über die Freigabe. Den Code schreibt die KI.
+
+| Abschnitt             | Werkzeug                                                   |
+| --------------------- | ---------------------------------------------------------- |
+| Schritt 1 bis Paket 4 | Claude                                                     |
+| Grafikstufen bis 1.7  | ChatGPT, der Timing-Fehler danach wurde mit Claude behoben |
+| 1.8 bis 1.20          | ChatGPT                                                    |
+| 1.21.1 und 1.21.2     | ChatGPT, 1.21.2 vor der Übernahme von Claude geprüft       |
+| ab 1.21.3             | Claude                                                     |
+
+### Entwicklung der Tests
+
+Alle Versionen nachträglich ausgeführt (Unit-Tests) bzw. aufgelistet (Browser-Tests).
+
+| Version | Datum  | Pull Request | Unit-Tests | Browser-Tests |
+| ------- | ------ | -----------: | ---------: | ------------: |
+| 1.7     | 19.12. |          #12 |        156 |            33 |
+| 1.8     | 19.12. |          #13 |        159 |            34 |
+| 1.9     | 19.12. |          #14 |        163 |            36 |
+| 1.9.1   | 19.12. |          #15 |        163 |            37 |
+| 1.10    | 19.12. |          #16 |        165 |            38 |
+| 1.10.1  | 20.12. |          #17 |        167 |            39 |
+| 1.11    | 20.12. |          #18 |        171 |            40 |
+| 1.12    | 20.12. |          #19 |        171 |            41 |
+| 1.13    | 20.12. |          #20 |        174 |            42 |
+| 1.14    | 20.12. |          #21 |        177 |            43 |
+| 1.15    | 20.12. |          #22 |        180 |            44 |
+| 1.16    | 20.12. |          #23 |        181 |            45 |
+| 1.17    | 21.12. |          #24 |        184 |            47 |
+| 1.18    | 21.12. |          #25 |        184 |            48 |
+| 1.19    | 21.12. |          #26 |        185 |            50 |
+| 1.20    | 21.12. |          #27 |        192 |            51 |
+
+### 1.8 – Explosionen und Spezialeffekte (`src/impact.js`)
+
+**Umgesetzt.** Jede Waffe hat ein eigenes optisches Profil mit Farbe, Funkenzahl und Rauch. Dazu kommen
+Druckwellenringe, Gischt beim Einschlag ins Wasser und Leuchtspuren hinter Geschossen.
+
+**Entscheidung.** Der Spielkern meldet mit jeder Explosion nur, welche Waffe sie ausgelöst hat. Das Aussehen legt
+allein `impact.js` fest, Reichweite und Schaden bleiben im Kern. Alle Funken teilen sich einen festen
+Vorrat von 320 Teilchen in einem gemeinsamen Zeichenaufruf. Bei Kettenreaktionen werden die ältesten Plätze
+wiederverwendet, so bleibt der Aufwand begrenzt.
+
+**Prüfung.** Der Browser-Test stellt sicher, dass ausklingende Effekte den nächsten Zug nicht aufhalten.
+
+### 1.9 – Dynamische Kamera (`src/camera-framing.js`)
+
+**Umgesetzt.** Die Kamera schaut dem Geschoss in Flugrichtung voraus und passt den Abstand an Geschwindigkeit,
+Explosionsgröße und Fensterformat an. Das Wackeln nimmt mit der Entfernung zum Einschlag ab. Zur Wahl stehen
+Dynamisch, Klassisch und Ruhig.
+
+**Entscheidung.** Die Berechnung des Bildausschnitts steht als reine Funktionen in einem eigenen Modul und ist ohne
+Browser testbar. Meldet das System reduzierte Bewegung, ist Ruhig voreingestellt: keine automatische
+Schusskamera, kein Wackeln.
+
+**Prüfung.** Getestet sind Vorausblick, Mindesthöhe über dem Gelände und die Rückgabe der Kontrolle an den Spieler.
+
+### 1.9.1 – Umbenennung in Inselduell3D
+
+**Entscheidung.** Aus „Worms 3D“ wurde Inselduell3D, damit der Name keine fremden Namensrechte berührt.
+
+**Umgesetzt.** Name in Spiel, Repository, Container, Azure-Vorlage und Dokumentation geändert. Einstellungen, die der
+Browser noch unter dem alten Namen gespeichert hat, liest das Spiel weiterhin.
+
+**Prüfung.** Ein Browser-Test lädt alte Einstellungen und prüft, dass neue Werte Vorrang haben.
+
+### 1.10 – KI, Waffenbalance und Partiedauer
+
+**Umgesetzt.** Lebenspunkte (100, 150, 200) und Beginn der Flut (Zug 12, 20, 30) sind im Startmenü wählbar. Der
+Standard stieg von 100 auf 150 Lebenspunkte und von Zug 12 auf 20. Eine Bombe des Luftschlags richtet höchstens 15 statt
+20 Schadenspunkte an.
+
+**Entscheidung.** Die KI spart den Luftschlag in ihren ersten beiden Zügen auf und wertet die zuletzt benutzte Waffe
+etwas ab. Beides sind Abzüge in der Bewertung und keine Verbote: Ein klar besserer Treffer gewinnt trotzdem.
+
+**Prüfung.** Der Unit-Test vergleicht die Bewertung mehrerer Waffen vor und nach dem zweiten Zug.
+
+### 1.10.1 – Chorbombe und grafisches Waffenmenü (`src/choir.js`)
+
+**Umgesetzt.** Neue Waffe: Sie haftet an Land, ein Chor setzt ein, nach drei Sekunden explodiert sie. Im Wasser versinkt sie.
+Jedes Team hat eine. Das Waffenmenü ist mit Pfeiltasten und Enter bedienbar und überspringt leere Waffen.
+
+**Entscheidung.** Spiel und KI benutzen dieselbe Funktion für die Flugbahn. Die KI trifft deshalb genau den Punkt, den sie
+vorausberechnet hat.
+
+**Prüfung.** Der Unit-Test vergleicht den Haftpunkt aus Spiel und Vorausberechnung am Hang.
+
+### 1.11 – Charakteranimationen (`src/motion.js`)
+
+**Umgesetzt.** Schrittwelle, Ausholen beim Wurf, Rückstoß je Waffe, Ducken bei Explosionen und ein gesenkter Kopf
+bei null Lebenspunkten.
+
+**Entscheidung.** Die Posen entstehen nur aus Spielzustand und Spielzeit und wirken nicht zurück. Trefferbereiche und
+Flugbahnen bleiben gleich. Die Schrittwelle folgt dem zurückgelegten Weg, an einer Wand läuft die Figur also nicht
+auf der Stelle.
+
+**Prüfung.** Unit-Tests für Schrittphase, Rückstoß und reduzierte Bewegung, ein Browser-Test für den Wurf.
+
+### 1.12 – Benutzeroberfläche und Hauptmenü (`src/interface.css`)
+
+**Umgesetzt.** Neues Aussehen für Menüs und Anzeige, Summe der Lebenspunkte je Team, Windpfeil. Auf kleinen Bildschirmen
+scrollen nur die Einstellungen, der Startknopf bleibt sichtbar.
+
+**Prüfung.** Ein Browser-Test bedient das Menü bei 360 Pixeln Breite nur mit der Tastatur und prüft, dass sich
+Teamanzeige und Einstellungsleiste nicht überdecken.
+
+### 1.13 – Sound und Atmosphäre (`src/soundscape.js`)
+
+**Umgesetzt.** Eigene Menümusik, Brandung und Wind je nach Landschaft und Windstärke. Musik, Umgebung und Effekte sind
+getrennt regelbar.
+
+**Entscheidung.** Die Musik wird einmal als Klangdaten berechnet und dann als Schleife abgespielt. Dadurch hängt ihr Takt
+nicht von der Bildrate ab.
+
+**Prüfung.** Unit-Tests für Pegel, Windverhalten und einen Übergang der Schleife ohne Sprung.
+
+### 1.14 – Landschaften (`src/themes.js`, `src/biomes.js`)
+
+**Umgesetzt.** Tropen, Vulkan und Felsen kommen zu Wiese, Wüste und Winter dazu, außerdem die Wahl „Zufall“.
+
+**Entscheidung.** Die Dekoration nutzt einen eigenen Zufallsgenerator. So verändert sie den Ablauf einer Partie mit festem
+Startwert nicht. Sie bietet keine Deckung.
+
+**Prüfung.** Getestet sind trockene, getrennte Startplätze für vier volle Teams auf jeder Landschaft und eine
+wiederholbare Zufallswahl.
+
+### 1.15 – Performance und Teststabilität (`src/body.js`)
+
+**Umgesetzt.** Die 14 Kugeln eines Wurmkörpers werden gemeinsam gezeichnet. Nach Explosionen überträgt das Gelände nur die
+geänderten Bereiche, und zwar gesammelt.
+
+**Ergebnis.** 160 statt 368 Zeichenaufrufe bei gleicher Zahl an Dreiecken, ein Bazooka-Krater dauert 0,55 statt 1,06 ms.
+Messbedingungen und Einschränkungen stehen in der README. Eine feste Steigerung der Bildrate folgt daraus nicht.
+
+**Gefundene Testprobleme.** Der Windtest wertete Teilchen, die am Rand des Feldes umspringen, als falsch bewegt. Er misst jetzt die
+kürzeste gerichtete Strecke und verlangt, dass sich alle Teilchen richtig bewegen statt nur 70 Prozent. Die
+Bildtests lesen das Bild jetzt direkt nach dem Zeichnen aus. Referenzbilder und Toleranzen blieben gleich.
+
+### 1.16 – Grafischer Feinschliff und Kameraführung
+
+**Problem.** Schon die Auswahl von Luftschlag oder Teleporter bewegte die Kamera zum vorgegebenen Ziel.
+
+**Entscheidung.** `launcher.js` unterscheidet jetzt zwischen vorgegebenem und bewusst gesetztem Ziel. Erst wenn der Spieler
+die Markierung verschiebt, folgt die Kamera.
+
+**Umgesetzt.** Außerdem Bodendetails für alle sechs Landschaften und dunkle Namensschilder mit Teamfarbe.
+
+**Prüfung.** Der Browser-Test vergleicht die vollständige Kameraposition vor und nach der Waffenwahl.
+
+### 1.17 – Tutorial, Training und Endstand (`src/practice.js`)
+
+**Umgesetzt.** Tutorial mit drei Aufgaben, Freies Training mit unbegrenzter Munition und Zeit, wählbare Zugzeit,
+ausführlicher Endstand. Der höchste Granatenschaden stieg von 45 auf 47.
+
+**Nachbesserung.** Die neuen Knöpfe veränderten die Reihenfolge beim Weiterschalten mit Tab. Der vorhandene Test wurde
+dafür in einem eigenen Commit um die beiden Knöpfe ergänzt.
+
+### 1.18 – Geländetexturen (`src/meadow.js`)
+
+**Umgesetzt.** Unregelmäßige Risse ersetzen die waagerechten Bänder am Fels, feine Details verblassen in der Ferne.
+
+**Entscheidung.** Die Struktur entsteht im Shader aus der Position auf der Insel und nicht aus Bilddateien. Deshalb bekommen auch
+frisch gesprengte Hänge sofort die passende Oberfläche.
+
+**Prüfung.** Drittes Referenzbild „Felshang“ mit fester Kamera. Die beiden älteren blieben unverändert.
+
+### 1.19 – Intro (`src/intro.js`)
+
+**Umgesetzt.** Kameraflug von rund 20 Sekunden über die Insel bis zum Titel, einmal je Browser-Tab.
+
+**Entscheidung.** Das Intro läuft in der echten Spielszene und nicht als Video. Es startet stumm und entfällt bei reduzierter
+Bewegung. Die Explosion darin ist nur ein Effekt.
+
+**Prüfung.** Der Browser-Test stellt sicher, dass Zeit, Lebenspunkte und Gelände durch das Intro unverändert bleiben.
+
+### 1.20 – Qualitätssicherung
+
+**Gefundene Probleme.** Sperrt der Browser den Speicher oder fehlt ein Audiogerät, konnte der Start scheitern. Außerdem speicherte
+jede Änderung an der Barrierefreiheit alle Optionen auf einmal, auch die vom System übernommenen.
+
+**Umgesetzt.** Das Spiel startet auch ohne Speicher und Ton. Gespeichert wird nur noch, was der Spieler selbst geändert
+hat. Bricht ein Balance-Versuch ab, werden die Waffenwerte zurückgesetzt.
+
+**Prüfung.** Je Landschaft spielt die KI eine vollständige Partie ohne Browser, die innerhalb von 60 Zügen enden muss.
+
+## Versionen ab 1.21
+
 ### 1.21.1 – Sicht im Krater
 
 **Problem.** Hinter einem hohen Kraterrand waren teils nur Name und Fadenkreuz zu sehen.
@@ -868,3 +1065,11 @@ die laufende Partie erhalten bleibt.
 
 **Prüfung.** Die Angaben sind mit der Originalseite auf Freesound abgeglichen. Der Browsertest prüft Text
 und Adressen und erreicht beide Links nur mit der Tastatur.
+
+### Dokumentation aufgeräumt (nach 1.21.5)
+
+**Problem.** `START.md` beschrieb noch Version 1.7, die README nannte alte Testzahlen und 19 Dateien fehlten in der
+Projektstruktur. Im Tagebuch fehlten die Versionen 1.8 bis 1.20.
+
+**Entscheidung.** `START.md` ist jetzt eine kurze Anleitung zum aktuellen Stand. Die früheren Anleitungen stehen
+unverändert in [grafikstufen.md](grafikstufen.md). Die fehlenden Tagebucheinträge sind als nachträglich gekennzeichnet.
