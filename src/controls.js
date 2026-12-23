@@ -91,7 +91,8 @@ export function createControls(ctx) {
     const w = state.active;
     switch (code) {
       case 'Space':
-        if (humanTurn() && tm.canMove && launcher.weapon.tool) {
+        // Am Seil löst die Leertaste immer das Seil, egal welche Waffe inzwischen gewählt ist
+        if (humanTurn() && tm.canMove && (w.rope || launcher.weapon.tool)) {
           toggleRope(w);
           break;
         }

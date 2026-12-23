@@ -112,6 +112,39 @@ test('Ninja-Seil: einhaken, Seil einziehen, loslassen', async ({ page }) => {
   expectNoErrors(errors);
 });
 
+test('Ninja-Seil: Loslassen geht auch nach einem Waffenwechsel', async ({ page }) => {
+  const errors = await openGame(page);
+  await startFromMenu(page, { worms: 1 });
+  await page.waitForFunction(() => game.tm.phase === 'aim' && game.active.onGround);
+  await freezeTurnTimer(page);
+  await page.keyboard.press('KeyB');
+  await page.keyboard.press('Digit7');
+  expect(await page.evaluate(() => game.launcher.weaponId)).toBe('rope');
+  // Das Einhaken per Leertaste prüft der Test darüber. Hier reicht ein fester Punkt am Boden daneben.
+  await page.evaluate(() => {
+    const w = game.active;
+    const anchor = w.pos.clone();
+    anchor.x += 4;
+    anchor.y = game.terrain.heightAt(anchor.x, 0);
+    w.attachRope({ anchor, length: w.ropePoint.distanceTo(anchor) });
+  });
+
+  await page.keyboard.press('Tab');
+  expect(await page.evaluate(() => game.launcher.weapon.tool ?? false)).toBe(false);
+  expect(await page.evaluate(() => !!game.active.rope)).toBe(true); // der Wechsel allein löst nichts
+
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => game.active.rope === null, null, { timeout: 10_000 });
+  const after = await page.evaluate(() => ({
+    phase: game.tm.phase,
+    shot: !!game.launcher.shot,
+    charging: game.launcher.charging,
+    turnShots: game.launcher.turnShots,
+  }));
+  expect(after).toEqual({ phase: 'aim', shot: false, charging: false, turnShots: 0 });
+  expectNoErrors(errors);
+});
+
 test('Wasser-Spiegelung läuft ohne Fehler (auf Software-Grafik erzwungen)', async ({ page }) => {
   const errors = await openGame(page, { query: '&reflect=1' });
   expect(await page.evaluate(() => game.params.reflection)).toBe(true);
