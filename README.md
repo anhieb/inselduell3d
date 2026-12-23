@@ -47,7 +47,7 @@ Schlägt ein Test fehl, liegen Screenshot und Ablaufprotokoll in `test-results/`
 | `N` | neues Spiel auf neuer Insel |
 | `Q` / `E` oder Maus an den Bildschirmrand | Kamera nach links / rechts schieben (Randscrollen abschaltbar unter Einstellungen → Barrierefreiheit) |
 | `F` | Kamera zurück zum aktiven Wurm |
-| Einstellungen → Kamera | Dynamisch (Vorausblick, adaptiver Zoom), Klassisch (feste Abstände), Ruhig (keine automatische Schusskamera und kein Wackeln) |
+| Einstellungen → Kamera | Dynamisch (Vorausblick, adaptiver Zoom), Klassisch (feste Abstände), Ruhig (keine automatische Schusskamera und kein Wackeln); **Freie Sicht im Krater** blendet Gelände vor der aktiven Figur aus |
 | Mausrad | zoomen, und zwar dorthin, wo der Mauszeiger steht |
 | Maus ziehen | links: Kamera drehen · Mausrad oder rechte Taste gedrückt: verschieben |
 | `1` `2` `3` | Seitenansicht und Schrägansicht am aktiven Wurm / Übersicht über die ganze Insel |
@@ -137,7 +137,7 @@ in Zielrichtung.
 | `scripts/sbom.mjs` | SBOM erzeugen (CycloneDX) und Lizenzen prüfen |
 | `scripts/bench.mjs` | Leistung der Spiellogik ohne Browser messen (`npm run bench`) |
 | `scripts/match.mjs` / `scripts/balance.mjs` | Partie KI gegen KI ohne Browser / Balancing-Simulation mit Bericht (`npm run balance`) |
-| `test/*.test.mjs` | Automatische Tests der Spiellogik (200 Tests, Stand 1.21.6) |
+| `test/*.test.mjs` | Automatische Tests der Spiellogik (200 Tests, Stand 1.21.7) |
 
 
 ## Qualität und Werkzeuge
@@ -147,8 +147,8 @@ in Zielrichtung.
 | `npm run lint` | ESLint: Fehlerquellen und fragwürdige Stellen |
 | `npm run format:check` | Prettier: einheitliches Format |
 | `npm run typecheck` | TypeScript prüft die JSDoc-Typen (Modus `strict`) |
-| `npm test` | 200 Logik-Tests ohne Browser, wenige Sekunden (Stand 1.21.6) |
-| `npm run test:e2e` | 58 Browser-Tests mit Playwright inklusive Bildvergleich (Stand 1.21.6) |
+| `npm test` | 200 Logik-Tests ohne Browser, wenige Sekunden (Stand 1.21.7) |
+| `npm run test:e2e` | 59 Browser-Tests mit Playwright inklusive Bildvergleich (Stand 1.21.7) |
 | `npm run balance` | 200 Partien KI gegen KI, Auswertung je Waffe |
 | `npm run bench` | Leistung von Gelände, Physik und KI messen |
 | `npm run pin-images` | Docker-Images auf ihren Digest festlegen (vor dem ersten Hochladen einmal ausführen) |
@@ -420,3 +420,8 @@ Die Laufzeit-Pakete `three` und `lil-gui` (beide MIT) listet die SBOM `sbom.cdx.
 Gras, Steine und Dekoration vor der Figur weichen jetzt demselben Sichtfenster wie
 das Gelände, auf allen sechs Landschaften. Daneben bleiben sie stehen. Das Fenster
 öffnet sich weiterhin nur, wenn Gelände die aktive Figur verdeckt.
+
+## 1.21.7 – Schalter für die freie Sicht
+
+Unter **Einstellungen → Kamera** lässt sich **Freie Sicht im Krater** abschalten.
+Standard ist an. Der Browser merkt sich eine geänderte Einstellung.

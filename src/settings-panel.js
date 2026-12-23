@@ -98,6 +98,10 @@ export function createSettingsPanel(params, on) {
     .add(params, 'cameraStyle', CAMERA_STYLES)
     .name('Kamerastil')
     .onChange(() => on.accessibility('cameraStyle'));
+  fCamera
+    .add(params, 'freeSight')
+    .name('Freie Sicht im Krater')
+    .onChange(() => on.accessibility('freeSight'));
   fCamera.add(params, 'camSide').name('Seite (1)');
   fCamera.add(params, 'camAngled').name('Schräg (2)');
   fCamera.add(params, 'camTop').name('Übersicht (3)');

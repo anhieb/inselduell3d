@@ -1095,3 +1095,14 @@ Die Wasserspiegelung zeigt ihn weiterhin vollständig.
 daneben bleibt er sichtbar. Ein Unit-Test prüft, dass sich nur das Gras im Wind bewegt. Die Referenzbilder sind unverändert.
 
 **Grenze.** Schatten ausgeblendeter Steine bleiben sichtbar, wie beim Gelände.
+
+### 1.21.7 – Schalter für die freie Sicht
+
+**Ziel.** Das Sichtfenster soll abschaltbar sein, zum Beispiel um den Effekt in der Präsentation mit und ohne zu zeigen.
+
+**Entscheidung.** Der Schalter „Freie Sicht im Krater“ steht bei den Kameraeinstellungen und nutzt denselben Speicherweg wie
+der Kamerastil. Gespeichert wird er erst, wenn man ihn ändert. Ältere Profile ohne diesen Wert behalten
+den Standard „an“.
+
+**Prüfung.** Der Browser-Test startet mit einem älteren Profil, schaltet das Fenster aus und wieder ein, lädt die Seite neu und
+prüft, dass die Wahl und die alten Werte erhalten bleiben.

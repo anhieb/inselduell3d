@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openGame, startFromMenu, expectNoErrors } from './helpers.js';
+import { openGame, startFromMenu, expectNoErrors, freezeTurnTimer } from './helpers.js';
 
 test('Im Krater ist die aktive Figur durch den vorderen Rand sichtbar', async ({ page }) => {
   const errors = await openGame(page, { query: '&reflect=0&bloom=0&shadows=0' });
@@ -241,3 +241,44 @@ for (const [theme, x, radius] of [
     expectNoErrors(errors);
   });
 }
+
+test('Schalter „Freie Sicht im Krater“ wirkt sofort und wird gemerkt', async ({ page }) => {
+  // Gespeicherte Einstellungen aus einer älteren Version kennen den Schalter noch nicht.
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('inselduell3d-a11y'))
+      localStorage.setItem('inselduell3d-a11y', JSON.stringify({ edgePan: false }));
+  });
+  const errors = await openGame(page, { query: '&reflect=0&bloom=0&shadows=0' });
+  await startFromMenu(page);
+  await freezeTurnTimer(page);
+  await page.evaluate(() => {
+    const { terrain, active, rig, THREE } = game;
+    terrain.explode(-11, terrain.heightAt(-11, 0), 0, 5);
+    const y = terrain.heightAt(-11, 0);
+    active.pos.set(-11, y, 0);
+    rig.track(null, false);
+    rig.place(new THREE.Vector3(-11, y + 1, 0), new THREE.Vector3(0, 4, 14));
+  });
+  // Öffnung des Sichtfensters, wie sie das Gelände beim Zeichnen bekommt (0 = geschlossen)
+  const openness = () =>
+    page.evaluate(() => {
+      const { uCrater } = game.renderer.properties.get(game.terrain.material).uniforms;
+      return uCrater.value.z;
+    });
+  await expect.poll(openness).toBeGreaterThan(0);
+
+  await page.getByRole('button', { name: /Inselduell3D – Einstellungen/ }).click();
+  await page.getByRole('button', { name: /Kamera$/ }).click();
+  const toggle = page.getByRole('checkbox', { name: 'Freie Sicht im Krater' });
+  await expect(toggle).toBeChecked();
+  await toggle.uncheck();
+  await expect.poll(openness).toBe(0);
+  await toggle.check();
+  await expect.poll(openness).toBeGreaterThan(0);
+  await toggle.uncheck();
+
+  await page.reload();
+  await page.waitForFunction(() => window.game && game.menu.open);
+  expect(await page.evaluate(() => [game.params.freeSight, game.params.edgePan])).toEqual([false, false]);
+  expectNoErrors(errors);
+});
