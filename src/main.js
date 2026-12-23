@@ -192,6 +192,7 @@ try {
   if (CAMERA_STYLES.includes(saved.cameraStyle)) selected.cameraStyle = saved.cameraStyle;
   if (typeof saved.shake === 'boolean') selected.shake = saved.shake;
   if (typeof saved.edgePan === 'boolean') selected.edgePan = saved.edgePan;
+  if (typeof saved.freeSight === 'boolean') selected.freeSight = saved.freeSight;
 } catch {
   /* kein Zugriff auf localStorage: Standardwerte */
 }

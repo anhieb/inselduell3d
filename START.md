@@ -1,6 +1,6 @@
 # Inselduell3D – Schnellstart
 
-Stand: Version 1.21.6
+Stand: Version 1.21.7
 
 ## Sofort spielen
 
