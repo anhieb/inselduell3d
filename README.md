@@ -69,25 +69,38 @@ in Zielrichtung.
 |---|---|
 | `src/terrain.js` | Zerstörbares Heightfield: Generierung, Höhenabfrage, Explosion, Raycast, Mesh-Update |
 | `src/water.js` | Wasser-Shader (Wellen, Fresnel, Sonnenglanz, Nebel, Spiegelung) + Meeresboden |
+| `src/coast.js` | Brandung, Flachwasser und Wellenringe: Höhentextur und Shader-Bausteine für das Wasser |
 | `src/environment.js` | Himmel-Shader mit prozeduralen Wolken, Sonne/Mond, Schatten, Nebel, Tageszeit |
+| `src/archipelago.js` | Kulisse am Horizont: Inseln, Leuchtturm, Segelboot, Möwen |
+| `src/meadow.js` | Geländematerial: Struktur und Farben je Landschaft im Shader |
+| `src/planting.js` / `src/biomes.js` | Bewuchs und Steine / landschaftstypische Dekoration (beides ohne Einfluss auf das Spiel) |
 | `src/camera.js` | Kamera-Modi: frei, Perspektivwechsel, Verfolgung, Einschlags-Zoom, Wackeln |
 | `src/camera-framing.js` | Bildausschnitt, Vorausblick, aspektabhängiger Abstand und Dämpfung |
+| `src/crater-view.js` | Freie Sicht im Krater: blendet verdeckendes Gelände vor der aktiven Figur aus |
+| `src/intro.js` | Kameraflug zum Spielstart mit Überblendungen und Titel |
 | `src/effects.js` | Explosion: Feuer, Lichtblitz, Trümmer (InstancedMesh), Rauch |
+| `src/impact.js` | Einschlagseffekte je Waffe (Farbe, Funken, Rauch), ohne Einfluss auf Reichweite und Schaden |
 | `src/projectile.js` | Bazooka-Rakete mit eigener Ballistik (Schwerkraft + Wind), Treffer auf Würmer |
 | `src/grenade.js` | Granate: Abprallen an der Geländenormale, Rollen, Zünder, kein Wind |
+| `src/choir.js` | Chorbombe: Flugbahn, Haften, Zünder |
 | `src/weapons.js` | Waffenwerte und je Waffe: echtes Geschoss erzeugen / Flug vorausberechnen |
 | `src/sound.js` | Web Audio API mit synthetischen Effekten und lokalem Chorsample |
+| `src/soundscape.js` | Menümusik, Wind- und Umgebungsgeräusche, im Code erzeugt |
 | `src/worm.js` | Wurm-Logik: Laufen, Springen, Fallen, Hangneigung, Schaden, Rückstoß, Ertrinken, Startplätze |
 | `src/worm-view.js` | Wurm-Darstellung: 3D-Modell und Animation (liest nur den Zustand aus worm.js) |
+| `src/body.js` / `src/motion.js` | Wurmkörper als Instanzen / Posen der Animation aus Spielzustand und Spielzeit |
+| `src/pilot.js` / `src/gear.js` | Kopf, Brille, Kappe und Handschuhe / Handwaffen, Flugzeug und Zubehör als 3D-Modelle |
 | `src/physics.js` | Physikalische Konstanten (Schwerkraft, Teilschritt) an einer Stelle |
 | `src/launcher.js` | Waffe des aktiven Wurms: Waffenwahl, Aufladen, Abfeuern, fliegendes Geschoss |
 | `src/ai-controller.js` | Ablauf eines KI-Zugs über mehrere Frames: denken, zielen, aufladen |
 | `src/input.js` | Tastatur und Maus (gehaltene Tasten und einzelne Tastendrücke) |
 | `src/menu.js` | Startmenü und Pausenmenü (HTML-Overlay), per Tastatur bedienbar |
+| `src/interface.css` | Aussehen von Menüs, Anzeige und Übungsmodus |
 | `src/prefs.js` | Einstellungen des Startmenüs im Browser merken (geprüft beim Laden) |
 | `src/graves.js` | Grabsteine (fallen mit, werden beim Neustart freigegeben) |
 | `src/hud.js` | HTML-Overlay: Namensschilder, Schadenszahlen, Team-Leisten, Meldungen |
 | `src/game.js` | Rundenlogik ohne Grafik: Phasen, Teamwechsel, Zeitlimit, Wind, Sieg |
+| `src/practice.js` | Tutorial und Freies Training: Aufgaben, Versuche, Rücksetzen |
 | `src/aim.js` | Fadenkreuz und Kraftbalken |
 | `src/ai.js` | Computergegner: Schussplanung per Simulation, Bewertung, Streuung |
 | `src/config.js` | Liest `settings.json`, prüft jeden Wert gegen das Schema und übernimmt die gültigen |
@@ -96,6 +109,8 @@ in Zielrichtung.
 | `public/settings.json` | Spielwerte zum Anpassen von Hand |
 | `src/crates.js` / `src/crate-view.js` | Kisten: Abwurf, Fallschirm, Aufsammeln, Zerstörung / Darstellung |
 | `src/render-pipeline.js` | Renderer, Post-Processing (Bloom), Fenstergröße |
+| `src/graphics-start.js` | Renderer anlegen, verständliche Meldung bei fehlendem WebGL 2 |
+| `src/quality.js` | Grafikprofile Sparsam, Mittel, Hoch |
 | `src/settings-panel.js` | Einstellungsleiste (lil-gui), meldet Änderungen über Aktionen |
 | `src/controls.js` | Steuerung des aktiven Wurms: Tasten und Maus des Menschen bzw. KI |
 | `src/dispose.js` | Grafikspeicher freigeben (gemeinsam für alle Objekte) |
@@ -106,6 +121,7 @@ in Zielrichtung.
 | `src/stats.js` | Spielstatistik ohne Grafik: Schaden, Treffer, Ausgeschaltete, Lieblingswaffe je Team |
 | `src/perf.js` | Leistungsmessung im Spiel: Zeit je Abschnitt (Logik, KI, Zeichnen), Spitzenwerte |
 | `src/dom.js` | Hilfsfunktion für HTML-Elemente mit klarer Fehlermeldung |
+| `src/globals.d.ts` | Ergänzungen für die Typprüfung |
 | `src/homing.js` / `src/teleport.js` | Zielsuchende Rakete (Lenkung, Vorausberechnung) / Teleporter |
 | `src/barrels.js` / `src/barrel-view.js` | Explosive Fässer: Auslösen, Kettenreaktion / Darstellung |
 | `src/themes.js` | Geländeprofile, Farben und reproduzierbare Inselwahl |
@@ -114,14 +130,14 @@ in Zielrichtung.
 | `src/teams.js` | Teams je Modus und Anzahl (2–4), Farben und Zeichen, Kontrastberechnung nach WCAG |
 | `src/world.js` | Spielkern ohne Grafik: Teams, Würmer, Runden, Waffen, KI, Kisten, Minen, Fässer, Statistik; fester Zeitschritt; Ereignisse für die Darstellung |
 | `src/main.js` | Verbindet Kern mit Bild, Klang und Eingabe: Ereignisse in Effekte übersetzen, Bildschleife, Einstellungen |
-| `e2e/*.spec.js` | Browser-Tests mit Playwright (Menü, Schuss, Pause, KI-Zug, Granate, Spielende, Debug-Zugriff, CSP, settings.json, Bloom und Wind, Luftschlag) |
+| `e2e/*.spec.js` | Browser-Tests mit Playwright (Menü, Schuss, Pause, KI-Zug, Granate, Spielende, Debug-Zugriff, CSP, settings.json, Bloom und Wind, Luftschlag, Kamera, Landschaften, Übungsmodus, Intro, Kratersicht, Bildvergleiche) |
 | `playwright.config.js` | Einstellungen der Browser-Tests (startet das gebaute Spiel automatisch) |
 | `.github/workflows/ci.yml` | CI/CD-Pipeline für GitHub Actions |
 | `.github/dependabot.yml` | Wöchentliche Update-Vorschläge für Pakete und Actions |
 | `scripts/sbom.mjs` | SBOM erzeugen (CycloneDX) und Lizenzen prüfen |
 | `scripts/bench.mjs` | Leistung der Spiellogik ohne Browser messen (`npm run bench`) |
 | `scripts/match.mjs` / `scripts/balance.mjs` | Partie KI gegen KI ohne Browser / Balancing-Simulation mit Bericht (`npm run balance`) |
-| `test/*.test.mjs` | Automatische Tests der Spiellogik (144 Tests) |
+| `test/*.test.mjs` | Automatische Tests der Spiellogik (199 Tests, Stand 1.21.5) |
 
 
 ## Qualität und Werkzeuge
@@ -131,8 +147,8 @@ in Zielrichtung.
 | `npm run lint` | ESLint: Fehlerquellen und fragwürdige Stellen |
 | `npm run format:check` | Prettier: einheitliches Format |
 | `npm run typecheck` | TypeScript prüft die JSDoc-Typen (Modus `strict`) |
-| `npm test` | 144 Logik-Tests ohne Browser, wenige Sekunden |
-| `npm run test:e2e` | 27 Browser-Tests mit Playwright inklusive Bildvergleich |
+| `npm test` | 199 Logik-Tests ohne Browser, wenige Sekunden (Stand 1.21.5) |
+| `npm run test:e2e` | 56 Browser-Tests mit Playwright inklusive Bildvergleich (Stand 1.21.5) |
 | `npm run balance` | 200 Partien KI gegen KI, Auswertung je Waffe |
 | `npm run bench` | Leistung von Gelände, Physik und KI messen |
 | `npm run pin-images` | Docker-Images auf ihren Digest festlegen (vor dem ersten Hochladen einmal ausführen) |
@@ -171,8 +187,10 @@ Danach ist der Alltag: ändern → `git add -A` → `git commit -m "Was geänder
 
 | Datei | Inhalt |
 |---|---|
+| [START.md](START.md) | Schnellstart: spielen, lokal starten, prüfen |
 | [docs/projekttagebuch.md](docs/projekttagebuch.md) | Alle Entwicklungsschritte und Phasen mit Entscheidungen, Messwerten und gefundenen Fehlern |
 | [docs/grafik-und-entscheidungen.md](docs/grafik-und-entscheidungen.md) | Grafikkonzepte für die Präsentation, Entscheidungen und bewusste Grenzen |
+| [docs/grafikstufen.md](docs/grafikstufen.md) | Archiv: frühere Anleitungen zu den Grafikstufen bis 1.7 |
 | Begleit-PDF zur Softwareentwicklung | ausführliche Erklärung des ganzen Projekts (separat geliefert) |
 
 ## 1.10 – Gefechtsdauer und KI
