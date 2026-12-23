@@ -40,7 +40,7 @@ Schlägt ein Test fehl, liegen Screenshot und Ablaufprotokoll in `test-results/`
 | Leertaste halten / loslassen | Kraft aufladen / feuern (bei voller Kraft automatisch) |
 | `Tab` | nächste Waffe |
 | `B` / Rechtsklick | Waffenmenü, Pfeiltasten + Enter, `1`–`9` oder Klick. Esc bricht ab |
-| Ninja-Seil | `Leertaste` einhaken/loslassen, `←` `→` schwingen, `↑` `↓` Seil einziehen/ausfahren |
+| Ninja-Seil | `Leertaste` einhaken/loslassen (loslassen geht mit jeder gewählten Waffe), `←` `→` schwingen, `↑` `↓` Seil einziehen/ausfahren |
 | Luftschlag | `←` `→` oder Mausklick = Ziel setzen, `Leertaste` = anfordern (einmal pro Team, Nachschub aus Kisten möglich) |
 | `Enter` / `Backspace` | Sprung nach vorne / Salto rückwärts |
 | `M` | Ton an/aus |
@@ -137,7 +137,7 @@ in Zielrichtung.
 | `scripts/sbom.mjs` | SBOM erzeugen (CycloneDX) und Lizenzen prüfen |
 | `scripts/bench.mjs` | Leistung der Spiellogik ohne Browser messen (`npm run bench`) |
 | `scripts/match.mjs` / `scripts/balance.mjs` | Partie KI gegen KI ohne Browser / Balancing-Simulation mit Bericht (`npm run balance`) |
-| `test/*.test.mjs` | Automatische Tests der Spiellogik (200 Tests, Stand 1.21.7) |
+| `test/*.test.mjs` | Automatische Tests der Spiellogik (204 Tests, Stand 1.21.8) |
 
 
 ## Qualität und Werkzeuge
@@ -147,8 +147,8 @@ in Zielrichtung.
 | `npm run lint` | ESLint: Fehlerquellen und fragwürdige Stellen |
 | `npm run format:check` | Prettier: einheitliches Format |
 | `npm run typecheck` | TypeScript prüft die JSDoc-Typen (Modus `strict`) |
-| `npm test` | 200 Logik-Tests ohne Browser, wenige Sekunden (Stand 1.21.7) |
-| `npm run test:e2e` | 59 Browser-Tests mit Playwright inklusive Bildvergleich (Stand 1.21.7) |
+| `npm test` | 204 Logik-Tests ohne Browser, wenige Sekunden (Stand 1.21.8) |
+| `npm run test:e2e` | 60 Browser-Tests mit Playwright inklusive Bildvergleich (Stand 1.21.8) |
 | `npm run balance` | 200 Partien KI gegen KI, Auswertung je Waffe |
 | `npm run bench` | Leistung von Gelände, Physik und KI messen |
 | `npm run pin-images` | Docker-Images auf ihren Digest festlegen (vor dem ersten Hochladen einmal ausführen) |
@@ -425,3 +425,8 @@ das Gelände, auf allen sechs Landschaften. Daneben bleiben sie stehen. Das Fens
 
 Unter **Einstellungen → Kamera** lässt sich **Freie Sicht im Krater** abschalten.
 Standard ist an. Der Browser merkt sich eine geänderte Einstellung.
+
+## 1.21.8 – Seil immer loslassen
+
+Hängt die Figur am Ninja-Seil, löst die Leertaste das Seil jetzt auch dann, wenn
+inzwischen eine andere Waffe gewählt ist. Dabei fällt kein Schuss.

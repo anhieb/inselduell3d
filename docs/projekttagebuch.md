@@ -1106,3 +1106,25 @@ den Standard „an“.
 
 **Prüfung.** Der Browser-Test startet mit einem älteren Profil, schaltet das Fenster aus und wieder ein, lädt die Seite neu und
 prüft, dass die Wahl und die alten Werte erhalten bleiben.
+
+**Beobachtung aus dem Spieltest.** In einer Partie „Nur KI“ blieb die Sicht nach dem Einschalten blockiert, im Training
+funktionierte der Schalter. Das Fenster ist geschlossen, solange die Kamera einem Schuss folgt, den Einschlag zeigt
+oder zurückfährt. Die KI zielt nur kurz, deshalb ist das vermutlich der Grund. Vollständig nachgemessen ist es nicht.
+Das Verhalten bleibt so, gezeigt wird der Effekt im Training.
+
+### 1.21.8 – Seil immer loslassen
+
+**Problem.** Wer am Ninja-Seil hing und mit Tab oder im Waffenmenü die Waffe wechselte, konnte das Seil nicht mehr
+loslassen. Die Leertaste blieb ohne Wirkung, bis wieder das Seil gewählt war.
+
+**Ursache.** Die Steuerung fragte, ob das Seil die gewählte Waffe ist. Entscheidend ist aber, ob die Figur am Seil hängt.
+
+**Entscheidung.** Die Bedingung in `controls.js` prüft jetzt beides. Am Seil löst die Leertaste immer zuerst das Seil,
+geschossen wird erst wieder vom Boden aus.
+
+**Warum.** Den Waffenwechsel am Seil zu sperren hätte den Fehler auch behoben, aber eine vorhandene Möglichkeit genommen.
+Seilphysik, Munition und KI sind unverändert.
+
+**Prüfung.** `controls.js` hat jetzt eigene Unit-Tests: Loslassen mit jeder Waffe ohne Schuss, nach Tab und in der
+Rückzugszeit, keine Wirkung im KI-Zug, normales Feuern ohne Seil. Ein Browser-Test wechselt am Seil die Waffe und lässt
+los. Mit dem alten Code scheitern die Tests zum Loslassen.
