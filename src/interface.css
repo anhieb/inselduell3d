@@ -206,6 +206,21 @@
   padding-right: 10px;
   color: #aadfdc;
 }
+#menu .credits {
+  margin-top: 22px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+#menu .credits p {
+  margin: 0;
+}
+#menu .credits a {
+  color: #aadfdc;
+}
+#menu .credits a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
 #menu kbd {
   background: #ffffff14;
   border: 1px solid #ffffff26;

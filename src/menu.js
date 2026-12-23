@@ -29,6 +29,13 @@ const CONTROLS = [
   ['<kbd>Esc</kbd>', 'Pause und Hilfe'],
 ];
 
+// Fremde Inhalte im Spiel. Die Lizenz CC BY 4.0 verlangt Urheber, Lizenz und einen Hinweis auf Änderungen.
+// Eigener Tab: Ein Klick auf einen Link soll die laufende Partie nicht beenden.
+const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
+const CREDITS = `Chorbombe: „${link('https://freesound.org/people/klankbeeld/sounds/189961/', 'choir HALLELUJAH.wav')}“,
+  Chor Capella Ducis, Aufnahme klankbeeld / Freesound.org,
+  Lizenz ${link('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}. Bearbeitet: gekürzt und umgewandelt.`;
+
 /** Haben alle KI-Teams dieselbe Stärke? Sonst ist in der Zeile "KI-Stärke" nichts markiert. */
 const allSame = (list) => list.every((l) => l === list[0]);
 
@@ -60,7 +67,7 @@ export class Menu {
     // Enter startet das Spiel auch dann, wenn gerade ein Auswahlknopf den Fokus hat (Leertaste wählt aus)
     this.el.addEventListener('keydown', (e) => {
       if (e.code === 'Tab') {
-        const buttons = this.el.querySelectorAll('button:enabled');
+        const buttons = this.el.querySelectorAll('button:enabled, a[href]');
         const first = buttons[0],
           last = buttons[buttons.length - 1];
         if (e.target === (e.shiftKey ? first : last)) {
@@ -246,7 +253,8 @@ export class Menu {
           <button data-act="island">Neue Insel</button>
           <button data-act="main">Hauptmenü</button>
         </div>
-        <div class="help"><h3>Steuerung</h3><table>${rows}</table></div>
+        <div class="help"><h3>Steuerung</h3><table>${rows}</table>
+        <div class="credits"><h3>Quellen</h3><p>${CREDITS}</p></div></div>
       </div>`;
     const act = (name, fn) =>
       $(this.el, `[data-act="${name}"]`).addEventListener('click', () => {
