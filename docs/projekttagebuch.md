@@ -1128,3 +1128,21 @@ Seilphysik, Munition und KI sind unverändert.
 **Prüfung.** `controls.js` hat jetzt eigene Unit-Tests: Loslassen mit jeder Waffe ohne Schuss, nach Tab und in der
 Rückzugszeit, keine Wirkung im KI-Zug, normales Feuern ohne Seil. Ein Browser-Test wechselt am Seil die Waffe und lässt
 los. Mit dem alten Code scheitern die Tests zum Loslassen.
+
+### Bildvergleich wartet auf das erste Bild (nach 1.21.8)
+
+**Problem.** Nach dem Zusammenführen von 1.21.8 scheiterte auf GitHub der Bildvergleich „Insel am Tag“ mit 5.555 abweichenden
+Pixeln (1,07 %, erlaubt sind 0,5 %). Im Pull Request war derselbe Code grün. Veröffentlicht wurde dadurch nichts.
+
+**Ursache.** Im Testbericht fehlten Fadenkreuz und Flugbahn, und der Himmel war leicht verschoben. Beides stellt erst die
+Spielschleife ein. Der Test hält sie für das Foto an, wartete aber nicht, bis nach dem Start ein Bild gezeichnet war.
+Ob das passte, hing vom Tempo des Rechners ab. Die erste Vermutung, eine andere Rundung des Prozessors, war falsch:
+Sie erklärt nur wenige Pixel.
+
+**Entscheidung.** Der Test wartet jetzt, bis das neue Spiel mindestens ein Bild gezeichnet hat. Referenzbilder und
+Toleranzen sind unverändert, am Spiel selbst wurde nichts geändert.
+
+**Warum.** Eine höhere Toleranz hätte den Fehler verdeckt und echte Grafikfehler durchgelassen.
+
+**Prüfung.** Mit künstlich um 4 Sekunden verzögerten Spielbildern scheiterte beim alten Test genau dieser Vergleich, die beiden
+anderen blieben grün. Mit der Korrektur bestehen alle drei.

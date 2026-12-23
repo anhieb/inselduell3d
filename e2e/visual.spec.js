@@ -65,6 +65,10 @@ test.describe('Bildvergleich', () => {
       game.params.restart();
     }, SEED);
     await page.waitForFunction(() => game.tm.phase === 'aim' && game.worms.every((w) => w.onGround));
+    // Fadenkreuz, Flugbahn und Himmel stellt erst die Spielschleife ein. renderFixed hält sie an, deshalb
+    // muss vorher ein Bild des neuen Spiels gezeichnet sein. Sonst fehlen sie auf manchen Rechnern im Foto.
+    const drawn = await page.evaluate(() => game.renderer.info.render.frame);
+    await page.waitForFunction((n) => game.renderer.info.render.frame > n, drawn);
   });
 
   test('Insel am Tag', async ({ page }) => {
