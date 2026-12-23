@@ -81,16 +81,72 @@ if (uCrater.z > 0.0 && vViewPosition.z < uCrater.z - ${clearance} && vCraterY > 
 }`;
 
 /**
+ * Ausschnitt in einen Three.js-Shader einsetzen.
+ * @param {object} shader
+ * @param {object} uniforms gemeinsame Werte für Gelände und Bewuchs
+ * @param {string} chunk Baustein des Vertex-Shaders, nach dem die Welthöhe feststeht
+ * @param {string} height GLSL-Ausdruck für die Welthöhe
+ */
+function addAperture(shader, uniforms, chunk, height) {
+  Object.assign(shader.uniforms, uniforms);
+  shader.vertexShader =
+    'varying float vCraterY;\n' + shader.vertexShader.replace(chunk, `${chunk}\nvCraterY=${height};`);
+  shader.fragmentShader =
+    `varying float vCraterY; uniform vec4 uCrater; uniform float uFade, uFloor[${floorSteps}];\n` +
+    shader.fragmentShader.replace(
+      '#include <clipping_planes_fragment>',
+      '#include <clipping_planes_fragment>\n' + aperture,
+    );
+}
+
+/**
+ * Bewuchs und Steine stehen auf dem ausgeblendeten Gelände und würden sonst vor der Figur schweben.
+ * @param {import('three').InstancedMesh[]} meshes
+ * @param {object} uniforms
+ */
+function cutDecor(meshes, uniforms) {
+  // Erst nach dem Gelände zeichnen: Es bestimmt für jede Kamera, ob der Ausschnitt offen ist.
+  for (const mesh of meshes) mesh.renderOrder = 1;
+  for (const material of new Set(meshes.map((mesh) => /** @type {import('three').Material} */ (mesh.material)))) {
+    const own = material.onBeforeCompile;
+    // Three.js teilt Shader mit gleichem Schlüssel. Ohne den eigenen Quelltext darin
+    // bekämen Steine den Wind-Shader des Grases oder umgekehrt.
+    material.customProgramCacheKey = () => 'crater-view ' + own.toString();
+    material.onBeforeCompile = (shader, renderer) => {
+      own.call(material, shader, renderer);
+      addAperture(
+        shader,
+        uniforms,
+        '#include <project_vertex>',
+        '(modelMatrix * instanceMatrix * vec4(transformed, 1.0)).y',
+      );
+      // Einfache Materialien (Glut) kennen die Blickposition nicht, der Ausschnitt braucht sie.
+      if (/** @type {any} */ (material).isMeshBasicMaterial) {
+        shader.vertexShader =
+          'varying vec3 vViewPosition;\n' +
+          shader.vertexShader.replace(
+            '#include <project_vertex>',
+            '#include <project_vertex>\nvViewPosition = -mvPosition.xyz;',
+          );
+        shader.fragmentShader = 'varying vec3 vViewPosition;\n' + shader.fragmentShader;
+      }
+    };
+  }
+}
+
+/**
  * @param {import('./terrain.js').Terrain} terrain
  * @param {import('three').PerspectiveCamera} camera
  * @param {() => import('three').Vector3 | null} getFeet
+ * @param {import('three').InstancedMesh[]} [decor] Bewuchs und Steine auf dem Gelände
  */
-export function installCraterView(terrain, camera, getFeet) {
+export function installCraterView(terrain, camera, getFeet, decor = []) {
   const { mesh, material } = terrain;
   const center = new Vector3();
   const floor = { value: new Float32Array(floorSteps) };
   const crater = { value: new Vector4() };
   const fade = { value: 0 };
+  const uniforms = { uCrater: crater, uFloor: floor, uFade: fade };
   let elapsed = duration;
   let previousFeet = null;
   const surface = material.onBeforeCompile;
@@ -98,19 +154,9 @@ export function installCraterView(terrain, camera, getFeet) {
   material.defines = { ...material.defines, CRATER_VIEW: 1 };
   material.onBeforeCompile = (shader, renderer) => {
     surface.call(material, shader, renderer);
-    shader.uniforms.uCrater = crater;
-    shader.uniforms.uFloor = floor;
-    shader.uniforms.uFade = fade;
-    shader.vertexShader =
-      'varying float vCraterY;\n' +
-      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCraterY=position.y;');
-    shader.fragmentShader =
-      `varying float vCraterY; uniform vec4 uCrater; uniform float uFade, uFloor[${floorSteps}];\n` +
-      shader.fragmentShader.replace(
-        '#include <clipping_planes_fragment>',
-        '#include <clipping_planes_fragment>\n' + aperture,
-      );
+    addAperture(shader, uniforms, '#include <begin_vertex>', 'position.y');
   };
+  cutDecor(decor, uniforms);
   mesh.onBeforeRender = (_renderer, _scene, view) => {
     crater.value.z = 0;
     if (view !== camera) return; // Wasserspiegelung zeichnet die geschlossene Insel

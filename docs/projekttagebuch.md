@@ -1073,3 +1073,25 @@ Projektstruktur. Im Tagebuch fehlten die Versionen 1.8 bis 1.20.
 
 **Entscheidung.** `START.md` ist jetzt eine kurze Anleitung zum aktuellen Stand. Die früheren Anleitungen stehen
 unverändert in [grafikstufen.md](grafikstufen.md). Die fehlenden Tagebucheinträge sind als nachträglich gekennzeichnet.
+
+### 1.21.6 – Bewuchs im Sichtfenster
+
+**Problem.** Im Spieltest von 1.21.2 schwebten Steine und Gras im geöffneten Sichtfenster vor der Figur. Sie
+sind eigene Objekte, der Ausschnitt galt nur für das Gelände. Nachgerechnet betraf das 43 von 1.730
+Kraterszenen, auf der Wiese rund 6 Prozent.
+
+**Entscheidung.** Gelände und Bewuchs setzen denselben Shader-Baustein ein (`addAperture`) und teilen sich dessen Werte.
+Form, Bodenlinie und Übergang stimmen dadurch immer überein.
+
+**Warum.** Einzelne Steine auf der CPU auszublenden hätte eine zweite Berechnung des Ausschnitts gebraucht und
+keinen weichen Rand erlaubt.
+
+**Worauf zu achten war.** Three.js verwendet Shader mit gleichem Schlüssel gemeinsam. Das Gras hat einen eigenen Shader
+für den Wind, deshalb enthält der Schlüssel jetzt den Quelltext der jeweiligen Anpassung. Der Bewuchs wird
+nach dem Gelände gezeichnet, weil erst dort feststeht, ob der Ausschnitt für diese Kamera offen ist.
+Die Wasserspiegelung zeigt ihn weiterhin vollständig.
+
+**Prüfung.** Zwei Browser-Tests (Wiese, Vulkan) zählen Pixel des Bewuchses vor der Figur: vorher 357 und 315, jetzt keiner,
+daneben bleibt er sichtbar. Ein Unit-Test prüft, dass sich nur das Gras im Wind bewegt. Die Referenzbilder sind unverändert.
+
+**Grenze.** Schatten ausgeblendeter Steine bleiben sichtbar, wie beim Gelände.

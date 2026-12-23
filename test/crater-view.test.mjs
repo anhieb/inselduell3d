@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PerspectiveCamera, Vector3 } from 'three';
+import { PerspectiveCamera, Scene, ShaderLib, Vector3 } from 'three';
 import { Terrain } from '../src/terrain.js';
-import { advanceFade, floorLine, isCovered } from '../src/crater-view.js';
+import { planting } from '../src/planting.js';
+import { biomes } from '../src/biomes.js';
+import { advanceFade, floorLine, installCraterView, isCovered } from '../src/crater-view.js';
 
 const eye = new Vector3(0, 5, 20);
 const feet = new Vector3();
@@ -68,4 +70,25 @@ test('Bodenlinie folgt dem Hang neben der Figur', () => {
   assert.ok(rising[0] < flat[0] - 1.5, 'rechts steigt der Boden');
   assert.ok(Math.abs(rising[8] - flat[8]) < 1e-4, 'links bleibt er eben');
   rising.forEach((y, i) => assert.ok(Math.abs(y - mirrored[8 - i]) < 1e-4));
+});
+
+test('Bewuchs bekommt den Ausschnitt, nur das Gras wiegt sich weiter im Wind', () => {
+  const terrain = new Terrain({ seed: 4242 });
+  const scene = new Scene();
+  planting(scene, terrain);
+  biomes(scene, terrain);
+  const decor = scene.children.flatMap((group) => group.children);
+  installCraterView(terrain, new PerspectiveCamera(), () => null, decor);
+  const keys = decor.map(({ material }) => {
+    const { vertexShader, fragmentShader } = material.isMeshBasicMaterial ? ShaderLib.basic : ShaderLib.standard;
+    const shader = { uniforms: {}, vertexShader, fragmentShader };
+    material.onBeforeCompile(shader, null);
+    assert.equal(shader.fragmentShader.split('uFade)) discard;').length, 2, 'Ausschnitt genau einmal');
+    assert.ok(shader.uniforms.uCrater);
+    // Nur die erste Gruppe Instanzen ist Gras.
+    assert.equal(shader.vertexShader.includes('uBladeTime'), decor[0].material === material);
+    return material.customProgramCacheKey();
+  });
+  // Three.js teilt Shader mit gleichem Schlüssel. Gras braucht deshalb einen eigenen.
+  assert.ok(keys.slice(1).every((key) => key !== keys[0]));
 });

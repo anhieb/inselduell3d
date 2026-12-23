@@ -137,7 +137,7 @@ in Zielrichtung.
 | `scripts/sbom.mjs` | SBOM erzeugen (CycloneDX) und Lizenzen prüfen |
 | `scripts/bench.mjs` | Leistung der Spiellogik ohne Browser messen (`npm run bench`) |
 | `scripts/match.mjs` / `scripts/balance.mjs` | Partie KI gegen KI ohne Browser / Balancing-Simulation mit Bericht (`npm run balance`) |
-| `test/*.test.mjs` | Automatische Tests der Spiellogik (199 Tests, Stand 1.21.5) |
+| `test/*.test.mjs` | Automatische Tests der Spiellogik (200 Tests, Stand 1.21.6) |
 
 
 ## Qualität und Werkzeuge
@@ -147,8 +147,8 @@ in Zielrichtung.
 | `npm run lint` | ESLint: Fehlerquellen und fragwürdige Stellen |
 | `npm run format:check` | Prettier: einheitliches Format |
 | `npm run typecheck` | TypeScript prüft die JSDoc-Typen (Modus `strict`) |
-| `npm test` | 199 Logik-Tests ohne Browser, wenige Sekunden (Stand 1.21.5) |
-| `npm run test:e2e` | 56 Browser-Tests mit Playwright inklusive Bildvergleich (Stand 1.21.5) |
+| `npm test` | 200 Logik-Tests ohne Browser, wenige Sekunden (Stand 1.21.6) |
+| `npm run test:e2e` | 58 Browser-Tests mit Playwright inklusive Bildvergleich (Stand 1.21.6) |
 | `npm run balance` | 200 Partien KI gegen KI, Auswertung je Waffe |
 | `npm run bench` | Leistung von Gelände, Physik und KI messen |
 | `npm run pin-images` | Docker-Images auf ihren Digest festlegen (vor dem ersten Hochladen einmal ausführen) |
@@ -414,3 +414,9 @@ hindurch Meer oder Himmel sehen, teils als helle Fläche.
 
 Im Spiel steht die Angabe im Pausenmenü (**Esc**) unter „Quellen“ (seit Version 1.21.5).
 Die Laufzeit-Pakete `three` und `lil-gui` (beide MIT) listet die SBOM `sbom.cdx.json` im fertigen Build.
+
+## 1.21.6 – Bewuchs im Sichtfenster
+
+Gras, Steine und Dekoration vor der Figur weichen jetzt demselben Sichtfenster wie
+das Gelände, auf allen sechs Landschaften. Daneben bleiben sie stehen. Das Fenster
+öffnet sich weiterhin nur, wenn Gelände die aktive Figur verdeckt.

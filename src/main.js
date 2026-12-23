@@ -790,10 +790,14 @@ function frame(timestamp) {
 }
 
 const intro = createIntro({ camera, rig, menu, world, fx, sound, terrain });
-const setCraterStep = installCraterView(terrain, camera, () => {
+const decor = scene.children
+  .filter((group) => group.name === 'Wiesenbewuchs' || group.name === 'Inseldekoration')
+  .flatMap((group) => /** @type {THREE.InstancedMesh[]} */ (group.children));
+const craterFeet = () => {
   if (!params.freeSight || intro.active || menu.open || rig.mode !== 'orbit' || rig._overview) return null;
   return world.tm.canMove && world.active?.alive ? world.active.pos : null;
-});
+};
+const setCraterStep = installCraterView(terrain, camera, craterFeet, decor);
 function prepareCraterView(dt) {
   setCraterStep(dt, stillHorizon.matches || params.cameraStyle === 'Ruhig');
 }

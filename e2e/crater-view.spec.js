@@ -173,3 +173,71 @@ test('Am Hang öffnet die Kratersicht kein Loch durch den Boden', async ({ page 
   }
   expectNoErrors(errors);
 });
+
+for (const [theme, x, radius] of [
+  ['Wiese', -51, 5],
+  ['Vulkan', 30, 3.5],
+]) {
+  test(`Bewuchs vor der Figur weicht der Kratersicht, daneben bleibt er stehen (${theme})`, async ({ page }) => {
+    const errors = await openGame(page, { query: '&reflect=0&bloom=0&shadows=0' });
+    await page.locator(`[data-key="theme"] [data-value="${theme}"]`).click();
+    await startFromMenu(page);
+    const result = await page.evaluate(
+      async ({ x, radius }) => {
+        const { renderer, scene, camera, terrain, active, params, state, windFx, THREE } = game;
+        terrain.explode(x, terrain.heightAt(x, 0), 0, radius);
+        // Die Spielschleife passt den Bewuchs an den Krater an.
+        for (let i = 0; i < 3; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
+        renderer.setAnimationLoop(null);
+        windFx.mesh.visible = false;
+        const y = terrain.heightAt(x, 0);
+        active.pos.set(x, y, 0);
+        state.views.get(active).update(0);
+        camera.position.set(x, y + 3, 14);
+        camera.lookAt(x, y + 1, 0);
+        camera.updateMatrixWorld();
+        const groups = ['Wiesenbewuchs', 'Inseldekoration'].map((name) => scene.getObjectByName(name));
+        const shown = groups.map((group) => group.visible);
+        const gl = renderer.getContext();
+        const w = gl.drawingBufferWidth;
+        const h = gl.drawingBufferHeight;
+        function draw(plants) {
+          groups.forEach((group, i) => (group.visible = plants && shown[i]));
+          renderer.render(scene, camera);
+          const data = new Uint8Array(w * h * 4);
+          gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, data);
+          return data;
+        }
+        const project = (dx) => new THREE.Vector3(x + dx, y + 0.95, 0).project(camera);
+        const middle = project(0);
+        const cx = ((middle.x + 1) / 2) * w;
+        const cy = ((middle.y + 1) / 2) * h;
+        const core = ((project(1.3).x - middle.x) / 2) * w;
+        // Sichtbarer Bewuchs = Unterschied zum selben Bild ohne Bewuchs
+        function plantPixels(freeSight) {
+          params.freeSight = freeSight;
+          const bare = draw(false);
+          const planted = draw(true);
+          let inside = 0;
+          let outside = 0;
+          for (let i = 0; i < w * h; i++) {
+            const k = i * 4;
+            if (Math.abs(planted[k] - bare[k]) + Math.abs(planted[k + 1] - bare[k + 1]) < 12) continue;
+            const px = (i % w) + 0.5;
+            const py = Math.floor(i / w) + 0.5;
+            // Obere Hälfte des freien Kerns: Dort steht die Figur, der Boden beginnt darunter.
+            if (Math.hypot(px - cx, py - cy) < core && py > cy) inside++;
+            else outside++;
+          }
+          return { inside, outside };
+        }
+        return { closed: plantPixels(false), open: plantPixels(true) };
+      },
+      { x, radius },
+    );
+    expect(result.closed.inside).toBeGreaterThan(20); // sonst prüft die Szene nichts
+    expect(result.open.inside).toBe(0);
+    expect(result.open.outside).toBeGreaterThan(100);
+    expectNoErrors(errors);
+  });
+}
