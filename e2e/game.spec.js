@@ -134,3 +134,26 @@ test('Ohne ?debug gibt es keinen Zugriff auf window.game', async ({ page }) => {
   await expect(page.locator('#menu')).toBeVisible();
   expect(await page.evaluate(() => typeof window.game)).toBe('undefined');
 });
+
+test('KI setzt den geplanten Schuss nach Fokusverlust und Pause fort', async ({ page }) => {
+  test.slow();
+  const errors = await openGame(page, { query: '&seed=1&scale=0.35&reflect=0&bloom=0&shadows=0' });
+  await startFromMenu(page, { mode: 'Nur KI', worms: 1 });
+
+  // Noch im selben Bild pausieren, damit die KI nicht vor dem Fokusverlust feuert.
+  const before = await page.waitForFunction(() => {
+    const { charging, power, targetPower } = game.launcher;
+    if (!charging || power <= 0) return false;
+    window.dispatchEvent(new Event('blur'));
+    return [power, targetPower];
+  });
+  const charge = () => page.evaluate(() => [game.launcher.power, game.launcher.targetPower]);
+  await expect(page.locator('#menu h2')).toHaveText('Pause');
+  expect(await charge()).toEqual(await before.jsonValue());
+  expect(await page.evaluate(() => game.sound._charge)).toBeNull();
+
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => game.launcher.turnShots > 0);
+  expect(await page.evaluate(() => game.tm.turnNumber)).toBe(1);
+  expectNoErrors(errors);
+});
