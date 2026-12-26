@@ -308,7 +308,9 @@ hud.overEl.addEventListener('click', (e) => {
 function pause() {
   if (state.paused) return;
   state.paused = true;
-  launcher.stopCharge(); // laufendes Aufladen abbrechen (sonst feuert es nach der Pause von allein)
+  // Die KI wartet auf ihre geplante Schusskraft. Nur manuelles Aufladen abbrechen.
+  if (!world.active?.team.ai) launcher.stopCharge();
+  sound.chargeStop();
   input.held.clear();
   sound.stopChoir();
   weaponMenu.close();
@@ -317,6 +319,10 @@ function pause() {
 }
 
 function resume() {
+  if (launcher.charging && world.active?.team.ai) {
+    sound.chargeStart();
+    sound.chargeUpdate(launcher.power);
+  }
   state.paused = false;
   world.acc = 0;
   input.held.clear();
